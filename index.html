@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Console - Team Lead Portal</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f0f0; min-height: 100vh; }
+
+  /* LOGIN PAGE */
+  .login-page { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: #e8e8e8; }
+  .login-card { background: #fff; border-radius: 16px; padding: 60px 60px 50px; width: 660px; box-shadow: 0 4px 30px rgba(0,0,0,0.08); }
+  .login-title { font-size: 28px; font-weight: 700; color: #111; margin-bottom: 36px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #333; text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .input-wrap { display: flex; align-items: center; border: 1.5px solid #ddd; border-radius: 8px; padding: 0 14px; height: 50px; background: #fff; }
+  .input-wrap svg { color: #999; margin-right: 10px; flex-shrink: 0; }
+  .input-wrap input { border: none; outline: none; font-size: 15px; color: #333; flex: 1; background: transparent; }
+  .input-wrap input::placeholder { color: #aaa; }
+  .eye-btn { background: none; border: none; cursor: pointer; color: #999; padding: 0; }
+  .login-btn { width: 100%; background: #111; color: #fff; border: none; border-radius: 8px; height: 52px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 10px; margin-bottom: 24px; }
+  .login-btn:hover { background: #222; }
+  .login-divider { border-top: 1px solid #eee; margin-bottom: 16px; }
+  .login-note { text-align: center; font-size: 13px; color: #666; line-height: 1.6; }
+  .login-footer { margin-top: 40px; font-size: 12px; color: #999; }
+
+  /* APP SHELL */
+  .app { display: none; }
+  .app.active { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar { width: 195px; background: #1a1a1a; flex-shrink: 0; display: flex; flex-direction: column; padding: 0; }
+  .sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid #2a2a2a; }
+  .sidebar-brand .brand-name { color: #f0a500; font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .sidebar-brand .brand-sub { color: #888; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }
+  .sidebar-nav { flex: 1; padding: 16px 0; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 20px; cursor: pointer; color: #aaa; font-size: 13.5px; font-weight: 500; border-left: 3px solid transparent; transition: all 0.15s; }
+  .nav-item:hover { color: #fff; background: #252525; }
+  .nav-item.active { color: #f0a500; border-left-color: #f0a500; background: #252525; }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar-bottom { padding: 16px 0; border-top: 1px solid #2a2a2a; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* TOPBAR */
+  .topbar { height: 56px; background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center; padding: 0 24px; gap: 16px; flex-shrink: 0; }
+  .search-bar { flex: 1; max-width: 420px; display: flex; align-items: center; background: #f5f5f5; border-radius: 8px; padding: 0 14px; height: 36px; gap: 8px; }
+  .search-bar input { border: none; outline: none; background: transparent; font-size: 13.5px; color: #444; width: 100%; }
+  .search-bar input::placeholder { color: #aaa; }
+  .topbar-icons { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+  .topbar-icons svg { width: 20px; height: 20px; color: #666; cursor: pointer; }
+  .topbar-user { display: flex; align-items: center; gap: 10px; padding-left: 14px; border-left: 1px solid #eee; }
+  .topbar-user .user-info { text-align: right; }
+  .topbar-user .user-name { font-size: 13.5px; font-weight: 600; color: #111; }
+  .topbar-user .user-role { font-size: 11px; color: #888; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #555; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 600; }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 28px 28px; background: #f5f5f5; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+  .page-title { font-size: 22px; font-weight: 700; color: #111; }
+  .page-sub { font-size: 13px; color: #777; margin-top: 4px; }
+  .header-actions { display: flex; gap: 10px; }
+  .btn-dark { background: #1a1a1a; color: #fff; border: none; border-radius: 8px; padding: 0 18px; height: 38px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-gold { background: #f0a500; color: #fff; border: none; border-radius: 8px; padding: 0 18px; height: 38px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-dark:hover { background: #333; }
+  .btn-gold:hover { background: #d99400; }
+  .btn-outline { background: #fff; color: #111; border: 1.5px solid #ddd; border-radius: 8px; padding: 0 16px; height: 36px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+
+  /* STAT CARDS */
+  .stats-row { display: grid; gap: 16px; margin-bottom: 22px; }
+  .stats-4 { grid-template-columns: repeat(4, 1fr); }
+  .stats-3 { grid-template-columns: repeat(3, 1fr); }
+  .stat-card { background: #fff; border-radius: 12px; padding: 20px; }
+  .stat-card.dark { background: #1a1a1a; color: #fff; }
+  .stat-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .stat-card.dark .stat-label { color: #aaa; }
+  .stat-value { font-size: 28px; font-weight: 700; color: #111; }
+  .stat-card.dark .stat-value { color: #fff; }
+  .stat-badge { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 4px; display: inline-flex; align-items: center; gap: 3px; margin-bottom: 6px; float: right; }
+  .badge-green { background: #e8f5e9; color: #2e7d32; }
+  .badge-red { background: #fdecea; color: #c62828; }
+  .badge-orange { background: #fff3e0; color: #e65100; }
+  .stat-sub { font-size: 12px; color: #888; margin-top: 6px; }
+  .stat-card.dark .stat-sub { color: #aaa; }
+  .stat-prog { height: 4px; background: #eee; border-radius: 2px; margin-top: 10px; }
+  .stat-prog-fill { height: 100%; background: #111; border-radius: 2px; }
+
+  /* SECTION CARD */
+  .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-size: 16px; font-weight: 700; color: #111; }
+  .card-sub { font-size: 12px; color: #888; margin-top: 2px; }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #888; padding: 10px 14px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+  .data-table td { padding: 14px; border-bottom: 1px solid #f5f5f5; font-size: 13.5px; color: #222; vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #fafafa; }
+
+  /* EMPLOYEE AVATAR */
+  .emp-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e0e0e0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #555; flex-shrink: 0; }
+  .emp-name { font-size: 13.5px; font-weight: 600; color: #111; }
+  .emp-role { font-size: 12px; color: #888; }
+  .emp-cell { display: flex; align-items: center; gap: 10px; }
+
+  /* STATUS BADGES */
+  .status-pill { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .status-no-task { background: #fff8e1; color: #f57c00; border: 1px solid #ffe082; }
+  .status-completed { background: #e8f5e9; color: #388e3c; border: 1px solid #a5d6a7; }
+  .status-on-duty { background: #e8f5e9; color: #388e3c; }
+  .status-transit { background: #e3f2fd; color: #1565c0; }
+  .status-off-duty { background: #f5f5f5; color: #666; }
+  .status-urgent { background: #fdecea; color: #c62828; border: 1px solid #ef9a9a; }
+  .status-on-site { background: #f5f5f5; color: #333; border: 1px solid #ddd; }
+  .status-offline { background: #f5f5f5; color: #666; border: 1px solid #ddd; }
+  .status-active { background: #e8f5e9; color: #388e3c; }
+  .status-on-hold { background: #f3e5f5; color: #7b1fa2; }
+  .status-planning { background: #e3f2fd; color: #1565c0; }
+  .status-critical { background: #fdecea; color: #c62828; }
+
+  /* PERFORMANCE BAR */
+  .perf-bar { display: flex; align-items: center; gap: 8px; }
+  .perf-track { width: 80px; height: 4px; background: #eee; border-radius: 2px; }
+  .perf-fill { height: 100%; background: #111; border-radius: 2px; }
+  .perf-pct { font-size: 13px; font-weight: 600; color: #111; }
+
+  /* ACTION BUTTONS */
+  .act-btn { background: none; border: none; cursor: pointer; color: #666; padding: 6px; border-radius: 6px; }
+  .act-btn:hover { background: #f0f0f0; color: #111; }
+  .assign-btn { background: #111; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .review-btn { background: none; border: none; color: #111; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  /* ATTENTION BADGE */
+  .attn-badge { background: #1a1a1a; color: #fff; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 6px; }
+
+  /* DASHBOARD GRID */
+  .dash-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  .dash-left { display: flex; flex-direction: column; gap: 0; }
+
+  /* MAP WIDGET */
+  .map-widget { background: #2a2a2a; border-radius: 12px; padding: 0; overflow: hidden; margin-bottom: 16px; }
+  .map-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+  .map-title { color: #fff; font-size: 14px; font-weight: 600; }
+  .map-sub { color: #aaa; font-size: 12px; margin-top: 2px; }
+  .live-dot { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #4caf50; font-weight: 600; }
+  .live-dot::before { content: ''; width: 8px; height: 8px; background: #4caf50; border-radius: 50%; }
+  .map-body { height: 180px; background: #3a3a3a; position: relative; display: flex; align-items: center; justify-content: center; }
+  .map-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 30px 30px; }
+  .map-roads { position: absolute; inset: 0; }
+  .map-dot { position: absolute; width: 10px; height: 10px; background: #f0a500; border-radius: 50%; border: 2px solid #fff; }
+  .map-footer { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #333; }
+  .agents-label { color: #aaa; font-size: 12px; }
+  .agents-count { color: #4caf50; font-size: 13px; font-weight: 600; }
+  .agent-faces { display: flex; }
+  .agent-face { width: 26px; height: 26px; border-radius: 50%; background: #555; border: 2px solid #2a2a2a; margin-left: -6px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 600; }
+  .agent-face:first-child { margin-left: 0; }
+  .agent-more { background: #f0a500; color: #fff; font-size: 10px; font-weight: 700; }
+
+  /* LEADERBOARD */
+  .leaderboard-card { background: #fff; border-radius: 12px; padding: 18px; }
+  .lb-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+  .lb-item:last-child { border-bottom: none; }
+  .lb-rank { width: 24px; height: 24px; background: #f5f5f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #111; flex-shrink: 0; }
+  .lb-name { font-size: 13.5px; font-weight: 600; color: #111; flex: 1; }
+  .lb-amount { font-size: 13.5px; font-weight: 700; color: #111; }
+  .lb-bar { height: 3px; background: #f0f0f0; border-radius: 2px; margin-top: 4px; }
+  .lb-bar-fill { height: 100%; background: #f0a500; border-radius: 2px; }
+  .lb-full-btn { width: 100%; margin-top: 14px; background: #f5f5f5; border: none; border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600; color: #111; cursor: pointer; }
+  .lb-full-btn:hover { background: #eee; }
+
+  /* OPERATIONAL ACTIVITY */
+  .activity-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .activity-card { background: #fff; border-radius: 10px; padding: 16px; border: 1px solid #f0f0f0; }
+  .activity-time { font-size: 11px; color: #888; margin-bottom: 8px; }
+  .activity-text { font-size: 13px; color: #222; line-height: 1.5; margin-bottom: 10px; font-weight: 500; }
+  .activity-tag { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .tag-pending { color: #f0a500; }
+  .tag-alert { color: #e53935; }
+  .tag-processing { color: #1565c0; }
+  .tag-policy { color: #f0a500; }
+
+  /* VIEW ALL BTN */
+  .view-all-btn { width: 100%; border: none; background: #f5f5f5; border-radius: 8px; padding: 12px; font-size: 13px; font-weight: 600; color: #444; cursor: pointer; margin-top: 4px; }
+  .view-all-btn:hover { background: #eee; }
+
+  /* PAGINATION */
+  .pagination { display: flex; align-items: center; gap: 4px; }
+  .pg-btn { width: 32px; height: 32px; border: 1.5px solid #ddd; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: #fff; cursor: pointer; font-size: 13px; color: #444; }
+  .pg-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .pg-btn:hover:not(.active) { background: #f5f5f5; }
+  .pg-dots { color: #aaa; font-size: 13px; padding: 0 4px; }
+
+  /* FILTER ROW */
+  .filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .filter-tabs { display: flex; gap: 2px; background: #f0f0f0; border-radius: 8px; padding: 3px; }
+  .filter-tab { padding: 7px 16px; font-size: 13px; font-weight: 500; color: #666; border-radius: 6px; cursor: pointer; border: none; background: transparent; }
+  .filter-tab.active { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .filter-btn { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1.5px solid #ddd; border-radius: 8px; background: #fff; font-size: 13px; color: #444; cursor: pointer; }
+  .sort-select { padding: 7px 14px; border: 1.5px solid #ddd; border-radius: 8px; background: #fff; font-size: 13px; color: #444; cursor: pointer; margin-left: auto; outline: none; }
+
+  /* EMPLOYEE PAGE */
+  .emp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .emp-stat-card { background: #fff; border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .emp-stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .icon-blue { background: #e3f2fd; }
+  .icon-green { background: #e8f5e9; }
+  .icon-yellow { background: #fff8e1; }
+  .icon-red { background: #fdecea; }
+  .emp-stat-val { font-size: 26px; font-weight: 700; color: #111; }
+  .emp-stat-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #888; margin-bottom: 4px; }
+  .emp-stat-trend { font-size: 12px; color: #4caf50; margin-top: 3px; }
+  .emp-stat-sub { font-size: 12px; color: #f44336; margin-top: 3px; }
+
+  /* TASK PAGE */
+  .task-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .task-stat { background: #fff; border-radius: 12px; padding: 18px; position: relative; }
+  .task-stat .ts-badge { position: absolute; top: 14px; right: 14px; font-size: 11px; font-weight: 600; }
+  .ts-val { font-size: 28px; font-weight: 700; color: #111; margin-top: 6px; }
+  .ts-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #888; }
+  .ts-tag { font-size: 11px; color: #888; position: absolute; top: 14px; right: 14px; }
+
+  .task-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+  .queue-item { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid #f5f5f5; }
+  .queue-item:last-child { border-bottom: none; }
+  .queue-icon { width: 40px; height: 40px; background: #f5f5f5; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .queue-info { flex: 1; }
+  .queue-name { font-size: 14px; font-weight: 600; color: #111; }
+  .queue-meta { font-size: 12px; color: #888; margin-top: 2px; }
+  .queue-right { text-align: right; }
+  .priority-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .priority-high { color: #e53935; }
+  .priority-std { color: #888; }
+  .priority-low { color: #4caf50; }
+  .est-time { font-size: 12px; color: #888; margin-bottom: 8px; }
+
+  .avail-card { background: #fff; border-radius: 12px; padding: 18px; }
+  .avail-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .avail-title { font-size: 15px; font-weight: 700; color: #111; }
+  .avail-item { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
+  .avail-item:last-child { border-bottom: none; }
+  .avail-info { flex: 1; }
+  .avail-name { font-size: 13.5px; font-weight: 600; color: #111; }
+  .avail-bar { height: 4px; background: #eee; border-radius: 2px; margin-top: 5px; }
+  .avail-fill-red { height: 100%; background: #e53935; border-radius: 2px; }
+  .avail-fill-green { height: 100%; background: #4caf50; border-radius: 2px; }
+  .avail-fill-orange { height: 100%; background: #ff9800; border-radius: 2px; }
+  .avail-load { font-size: 12px; color: #888; }
+  .avail-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-red { background: #e53935; }
+  .dot-green { background: #4caf50; }
+  .dot-orange { background: #ff9800; }
+  .view-all-link { color: #f0a500; font-size: 13px; font-weight: 600; text-decoration: none; display: block; text-align: center; margin-top: 14px; cursor: pointer; }
+
+  .live-activity { background: #fff; border-radius: 12px; padding: 18px; margin-top: 16px; }
+  .la-title { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 14px; }
+  .la-item { display: flex; gap: 12px; padding: 8px 0; }
+  .la-dot { width: 10px; height: 10px; border-radius: 50%; background: #f0a500; border: 2px solid #fff; box-shadow: 0 0 0 2px #f0a500; margin-top: 3px; flex-shrink: 0; }
+  .la-text { font-size: 13.5px; font-weight: 600; color: #111; }
+  .la-time { font-size: 12px; color: #888; margin-top: 2px; }
+
+  /* CLIENT PAGE */
+  .client-table img { width: 32px; }
+  .client-logo { width: 34px; height: 34px; border-radius: 6px; background: #222; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .client-logo.ri { background: #111; }
+  .client-logo.tc { background: #1a237e; }
+  .client-logo.hdfc { background: #004d40; }
+  .client-logo.ad { background: #bf360c; }
+  .client-name { font-size: 13.5px; font-weight: 600; color: #111; }
+  .client-type { font-size: 12px; color: #888; }
+
+  .deadline-card { background: #fff; border-radius: 12px; padding: 18px; }
+  .deadline-title { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 14px; }
+  .dl-item { border-left: 3px solid; border-radius: 0 8px 8px 0; padding: 12px 14px; margin-bottom: 10px; background: #fafafa; }
+  .dl-critical { border-color: #e53935; }
+  .dl-urgent { border-color: #ff9800; }
+  .dl-routine { border-color: #111; }
+  .dl-name { font-size: 13.5px; font-weight: 600; color: #111; display: flex; align-items: center; justify-content: space-between; }
+  .dl-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; }
+  .dl-badge.crit { color: #e53935; }
+  .dl-badge.urg { color: #ff9800; }
+  .dl-badge.rout { color: #555; }
+  .dl-client { font-size: 12px; color: #888; margin-top: 2px; }
+  .dl-time { font-size: 12px; color: #555; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+
+  .map-placeholder { height: 200px; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .map-placeholder svg { opacity: 0.3; }
+  .map-dots-client { position: absolute; inset: 0; }
+
+  /* TRACKING PAGE */
+  .tracking-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .track-stat { background: #fff; border-radius: 12px; padding: 18px; display: flex; gap: 14px; align-items: center; }
+  .track-stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .track-stat-val { font-size: 24px; font-weight: 700; color: #111; }
+  .track-stat-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #888; }
+
+  /* ANALYTICS PAGE */
+  .analytics-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  .an-stat { background: #fff; border-radius: 12px; padding: 20px; }
+  .an-val { font-size: 30px; font-weight: 700; color: #111; margin-bottom: 4px; }
+  .an-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #888; }
+  .an-trend { font-size: 12px; color: #4caf50; margin-top: 4px; }
+  .chart-area { background: #fff; border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+  .chart-title { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .chart-legend { display: flex; align-items: center; gap: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #666; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .ld-dark { background: #1a1a1a; }
+  .ld-light { background: #e0e0e0; }
+
+  /* Simple SVG chart */
+  .chart-svg { width: 100%; height: 200px; }
+
+  .analytics-bottom { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+  .top-emp-table { background: #fff; border-radius: 12px; padding: 20px; }
+  .domain-card { background: #fff; border-radius: 12px; padding: 20px; }
+  .domain-item { margin-bottom: 14px; }
+  .domain-label { display: flex; justify-content: space-between; font-size: 13px; color: #333; font-weight: 500; margin-bottom: 5px; }
+  .domain-bar { height: 5px; background: #eee; border-radius: 3px; }
+  .domain-fill { height: 100%; background: #1a1a1a; border-radius: 3px; }
+
+  /* INCENTIVE PAGE */
+  .incentive-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  .inc-stat { background: #fff; border-radius: 12px; padding: 20px; }
+  .inc-val { font-size: 26px; font-weight: 700; color: #111; }
+  .inc-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #888; margin-bottom: 6px; }
+  .inc-trend { font-size: 12px; color: #4caf50; margin-top: 4px; }
+
+  .inc-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+  .bar-chart-wrap { display: flex; align-items: flex-end; gap: 14px; height: 140px; margin: 16px 0 8px; }
+  .bar-month { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+  .bar-stack { width: 100%; border-radius: 4px 4px 0 0; position: relative; }
+  .bar-dark { background: #c8a000; }
+  .bar-light { background: #e8e0c8; }
+  .bar-highlight { background: #f0a500; }
+  .bar-label { font-size: 11px; color: #888; font-weight: 500; }
+  .bar-active-label { color: #f0a500; font-weight: 700; }
+
+  .pool-alloc { background: #1a1a1a; border-radius: 12px; padding: 20px; }
+  .pool-title { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+  .pool-item { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .pool-label { color: #ccc; font-size: 13px; flex: 1; }
+  .pool-pct { color: #fff; font-size: 13px; font-weight: 700; }
+  .pool-bar { height: 5px; background: #333; border-radius: 3px; margin-bottom: 12px; }
+  .pool-fill { height: 100%; background: #f0a500; border-radius: 3px; }
+  .pool-note { font-size: 12px; color: #888; margin-top: 16px; display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+
+  .lb-table { background: #fff; border-radius: 12px; padding: 20px; }
+  .lb-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-num { width: 28px; height: 28px; background: #f5f5f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #111; flex-shrink: 0; }
+  .lb-avatar { width: 36px; height: 36px; border-radius: 50%; background: #ddd; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #555; }
+  .lb-info { flex: 1; }
+  .lb-nm { font-size: 13.5px; font-weight: 600; color: #111; }
+  .lb-pct { font-size: 12px; color: #888; }
+  .lb-est { font-size: 14px; font-weight: 700; color: #111; }
+
+  .payout-card { background: #fff; border-radius: 12px; padding: 20px; }
+  .payout-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .payout-title { font-size: 15px; font-weight: 700; color: #111; }
+  .payout-badge { background: #fdecea; color: #c62828; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+  .payout-item { border: 1.5px solid #f0f0f0; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .payout-item:last-child { margin-bottom: 0; }
+  .payout-row1 { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .payout-name { font-size: 13.5px; font-weight: 600; color: #111; }
+  .payout-amt { font-size: 14px; font-weight: 700; color: #111; }
+  .payout-by { font-size: 12px; color: #888; margin-bottom: 12px; }
+  .payout-actions { display: flex; gap: 8px; }
+  .approve-btn { flex: 1; background: #111; color: #fff; border: none; border-radius: 6px; padding: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .review-btn2 { flex: 1; background: #fff; color: #111; border: 1.5px solid #ddd; border-radius: 6px; padding: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .view-claims-btn { width: 100%; margin-top: 14px; border: none; background: #f5f5f5; border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600; color: #111; cursor: pointer; }
+
+  /* MONTH TABS */
+  .month-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; }
+  .period-select { font-size: 13px; color: #666; cursor: pointer; display: flex; align-items: center; gap: 4px; border: none; background: none; }
+
+  /* NOTIFICATION DOT */
+  .notif-wrap { position: relative; }
+  .notif-dot { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: #e53935; border-radius: 50%; border: 2px solid #fff; }
+
+  /* FLOAT BTN */
+  .float-btn { position: fixed; bottom: 28px; right: 28px; width: 48px; height: 48px; background: #f0a500; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+  .float-btn:hover { background: #d99400; }
+
+  /* SHOWING RESULT */
+  .showing-text { font-size: 13px; color: #888; }
+
+  /* PAGE FOOTER PAGINATION */
+  .table-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+
+  /* NUMBER 1 lb rank gold */
+  .lb-num.gold { background: #f0a500; color: #fff; }
+
+  /* TREND ICONS */
+  .trend-up { color: #4caf50; }
+  .trend-flat { color: #aaa; }
+
+  /* CLIENT CONCENTRATION MAP */
+  .conc-map { background: #f5f5f5; border-radius: 8px; height: 220px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .conc-map-inner { opacity: 0.35; }
+  .conc-dot { position: absolute; width: 12px; height: 12px; background: #111; border-radius: 50%; }
+
+  /* DEPT DISTRIBUTION */
+  .dept-dist { background: #f9f9f9; border-radius: 8px; height: 120px; display: flex; align-items: flex-end; padding: 12px; gap: 20px; }
+  .dept-bar { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .dept-fill { width: 100%; background: #f0a500; border-radius: 4px 4px 0 0; opacity: 0.7; }
+  .dept-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #888; letter-spacing: 0.06em; }
+  .dept-grid { display: grid; grid-template-columns: 1fr 200px; gap: 16px; margin-top: 4px; }
+
+  /* INTERNAL TRAINING */
+  .training-card { background: #1a1a1a; border-radius: 12px; padding: 20px; }
+  .training-title { color: #fff; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .training-sub { color: #aaa; font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+  .training-btn { width: 100%; background: #f0a500; color: #fff; border: none; border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  /* MODALS */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+    transition: opacity 0.2s ease;
+  }
+  .modal-overlay.active {
+    display: block;
+  }
+  .modal-card {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px;
+    width: 500px;
+    max-width: 90%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    z-index: 1001;
+    animation: modalFadeIn 0.3s ease;
+  }
+  .modal-card.active {
+    display: block;
+  }
+  @keyframes modalFadeIn {
+    from { opacity: 0; transform: translate(-50%, -45%); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+  }
+  .modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 20px;
+  }
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: none; border: none;
+    cursor: pointer; color: #888;
+    font-size: 20px;
+  }
+  .modal-close:hover {
+    color: #111;
+  }
+  .modal-field {
+    margin-bottom: 16px;
+  }
+  .modal-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .modal-input, .modal-select {
+    width: 100%;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    color: #333;
+    outline: none;
+    background: #fff;
+  }
+  .modal-input:focus, .modal-select:focus {
+    border-color: #f0a500;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  
+  /* TOAST STYLE */
+  .toast {
+    background: #fff;
+    border-left: 5px solid #1a1a1a;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    padding: 14px 20px;
+    width: 320px;
+    font-size: 13.5px;
+    color: #333;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1), toastFadeOut 0.3s 2.7s forwards;
+  }
+  .toast-success { border-left-color: #4caf50; }
+  .toast-warning { border-left-color: #ff9800; }
+  .toast-info { border-left-color: #2196f3; }
+  .toast-error { border-left-color: #f44336; }
+  
+  @keyframes toastSlideIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes toastFadeOut {
+    to { opacity: 0; transform: translateY(-10px); }
+  }
+
+  /* THEME OVERRIDES */
+  body.theme-corporate .btn-gold { background: #1565c0; }
+  body.theme-corporate .btn-gold:hover { background: #0d47a1; }
+  body.theme-corporate .sidebar-brand .brand-name { color: #1565c0; }
+  body.theme-corporate .float-btn { background: #1565c0; }
+  body.theme-corporate .float-btn:hover { background: #0d47a1; }
+  body.theme-corporate .lb-num.gold { background: #1565c0; }
+  body.theme-corporate .avail-fill-orange { background: #1565c0; }
+
+  body.theme-classic .btn-gold { background: #c8a000; }
+  body.theme-classic .btn-gold:hover { background: #ab8900; }
+  body.theme-classic .sidebar-brand .brand-name { color: #c8a000; }
+  body.theme-classic .float-btn { background: #c8a000; }
+  body.theme-classic .float-btn:hover { background: #ab8900; }
+  body.theme-classic .lb-num.gold { background: #c8a000; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <div class="login-title">Welcome Back</div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <div class="input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+        <input type="email" id="loginEmail" value="admin@complianceos.com">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" id="loginPassword" value="password123">
+        <button class="eye-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <button class="login-btn" onclick="goToDashboard()">Sign In to Dashboard</button>
+    <div class="login-divider"></div>
+    <div class="login-note">
+      Secured with enterprise-grade SSL encryption.<br>
+      Authorized access only. Unauthorized attempts will be logged.
+    </div>
+  </div>
+  <div class="login-footer">© 2024 ComplianceOS Systems. All Rights Reserved.</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-name">Admin Console</div>
+      <div class="brand-sub">Team Lead Portal</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('employee', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Employee
+      </div>
+      <div class="nav-item" onclick="showPage('client', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Client
+      </div>
+      <div class="nav-item" onclick="showPage('tasks', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Task assigning
+      </div>
+      <div class="nav-item" onclick="showPage('tracking', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Employee tracking
+      </div>
+      <div class="nav-item" onclick="showPage('analytics', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </div>
+      <div class="nav-item" onclick="showPage('incentive', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Incentive
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="nav-item" onclick="openModal('settingsModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Settings
+      </div>
+      <div class="nav-item" style="color:#e57373;" onclick="goToLogin()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="search-bar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search tasks, employees, or metrics..." id="topbarSearch" oninput="handleSearch()">
+      </div>
+      <div class="topbar-icons">
+        <div class="notif-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8" onclick="openModal('helpModal')"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      </div>
+      <div class="topbar-user">
+        <div class="user-info">
+          <div class="user-name" id="topbarName">Alex Thompson</div>
+          <div class="user-role">Team Lead</div>
+        </div>
+        <div class="user-avatar" id="topbarAvatar">AT</div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Team Overview</div>
+            <div class="page-sub">Real-time performance and operational status of your direct reports.</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-dark" onclick="alert('Exporting PDF report...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Report
+            </button>
+            <button class="btn-gold" onclick="openAssignTaskModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Assign New Task
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-row stats-4" style="margin-bottom:20px;">
+          <div class="stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              <span class="stat-badge badge-green">▲ +12%</span>
+            </div>
+            <div class="stat-label" style="margin-top:10px;">Team Incentive Pool</div>
+            <div class="stat-value" id="dashIncentivePool">$14,250.00</div>
+            <div class="stat-sub">Current month forecast</div>
+          </div>
+          <div class="stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span class="stat-badge badge-red">▼ -2%</span>
+            </div>
+            <div class="stat-label" style="margin-top:10px;">Completion Rate</div>
+            <div class="stat-value" id="dashCompletionRate">94.2%</div>
+            <div class="stat-prog"><div class="stat-prog-fill" id="dashCompletionProgress" style="width:94.2%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="stat-label" style="margin-top:10px;">Active Staff</div>
+            <div class="stat-value" id="dashActiveStaff">38/42</div>
+            <div class="stat-sub" id="dashActiveStaffSub">4 On-leave, 2 Unassigned</div>
+          </div>
+          <div class="stat-card dark">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f0a500" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div class="stat-label" style="margin-top:10px;">Avg Handling Time</div>
+            <div class="stat-value">42m 15s</div>
+            <div class="stat-sub">Optimized by 4m since last week</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="dash-left">
+            <div class="card">
+              <div class="card-header">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="color:#e65100;font-size:16px;font-weight:700;">!</span>
+                  <span class="card-title">Attention Required</span>
+                </div>
+                <span class="attn-badge" id="dashAttentionCount">12 Action Items</span>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Current Status</th>
+                    <th>Last Action</th>
+                    <th>Performance</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="dashAttentionTableBody">
+                  <!-- Dynamic attention required records -->
+                </tbody>
+              </table>
+              <button class="view-all-btn" onclick="showPage('employee')">View All Team Members</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Operational Activity</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#888;"><span style="width:8px;height:8px;background:#4caf50;border-radius:50%;display:inline-block;"></span> Active Log</div>
+              </div>
+              <div class="activity-grid" id="dashActivityGrid">
+                <!-- Dynamic activity items -->
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <!-- MAP -->
+            <div class="map-widget" style="margin-bottom:16px;">
+              <div class="map-header">
+                <div>
+                  <div class="map-title">Regional Spread</div>
+                  <div style="color:#aaa;font-size:12px;margin-top:2px;">Live tracking of on-field agents</div>
+                </div>
+                <div class="live-dot">LIVE</div>
+              </div>
+              <div class="map-body">
+                <div class="map-grid"></div>
+                <svg width="100%" height="100%" viewBox="0 0 300 160" style="position:absolute;inset:0;opacity:0.3;">
+                  <line x1="0" y1="80" x2="300" y2="80" stroke="#888" stroke-width="1.5"/>
+                  <line x1="80" y1="0" x2="120" y2="160" stroke="#888" stroke-width="1"/>
+                  <line x1="150" y1="0" x2="170" y2="160" stroke="#888" stroke-width="1"/>
+                  <line x1="220" y1="0" x2="200" y2="160" stroke="#888" stroke-width="1"/>
+                  <line x1="0" y1="50" x2="300" y2="60" stroke="#888" stroke-width="0.8"/>
+                  <line x1="0" y1="110" x2="300" y2="120" stroke="#888" stroke-width="0.8"/>
+                </svg>
+                <div class="map-dot" style="top:30%;left:25%; cursor:pointer;" onclick="alert('Agent near DLF Cyber City')"></div>
+                <div class="map-dot" style="top:55%;left:45%; cursor:pointer;" onclick="alert('Agent near Sector 62')"></div>
+                <div class="map-dot" style="top:40%;left:65%; cursor:pointer;" onclick="alert('Agent near Salt Lake Hub')"></div>
+                <div class="map-dot" style="top:65%;left:75%; cursor:pointer;" onclick="alert('Agent en route Park Street')"></div>
+                <div class="map-dot" style="top:25%;left:80%; cursor:pointer;" onclick="alert('Agent near Airport Hub')"></div>
+                <div class="map-dot" style="top:70%;left:30%;background:#fff;border-color:#f0a500;"></div>
+              </div>
+              <div class="map-footer">
+                <div>
+                  <div class="agents-label">Active Agents</div>
+                  <div class="agents-count" id="dashMapActiveCount">14 Online</div>
+                </div>
+                <div class="agent-faces">
+                  <div class="agent-face">A</div>
+                  <div class="agent-face">R</div>
+                  <div class="agent-face">M</div>
+                  <div class="agent-face agent-more">+11</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LEADERBOARD -->
+            <div class="leaderboard-card">
+              <div style="margin-bottom:14px;">
+                <div style="font-size:16px;font-weight:700;color:#111;">Leaderboard</div>
+                <div style="font-size:12px;color:#888;margin-top:2px;">Incentive projections this week</div>
+              </div>
+              <div id="dashLeaderboardContainer">
+                <!-- Dynamic ranking rows -->
+              </div>
+              <button class="lb-full-btn" onclick="showPage('incentive')">Full Incentive Dashboard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEE PAGE -->
+      <div class="page" id="page-employee">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Team Management</div>
+            <div class="page-sub">Monitor, manage, and coordinate your active field team.</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-dark" onclick="alert('Exporting employee list spreadsheet...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export List
+            </button>
+            <button class="btn-gold" onclick="openModal('employeeModal')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Onboard New
+            </button>
+          </div>
+        </div>
+
+        <div class="emp-stats">
+          <div class="emp-stat-card">
+            <div>
+              <div class="emp-stat-lbl">Total Team</div>
+              <div class="emp-stat-val" id="empStatTotal">24</div>
+              <div class="emp-stat-trend">▲ Active staff</div>
+            </div>
+            <div class="emp-stat-icon icon-blue">👥</div>
+          </div>
+          <div class="emp-stat-card">
+            <div>
+              <div class="emp-stat-lbl">On Duty</div>
+              <div class="emp-stat-val" id="empStatOnDuty">18</div>
+              <div class="emp-stat-trend" style="color:#888;">Live tracking enabled</div>
+            </div>
+            <div class="emp-stat-icon icon-green">🎯</div>
+          </div>
+          <div class="emp-stat-card">
+            <div>
+              <div class="emp-stat-lbl">Avg Performance</div>
+              <div class="emp-stat-val" id="empStatAvgRating">4.8</div>
+              <div class="emp-stat-trend" style="color:#888;">Rating index</div>
+            </div>
+            <div class="emp-stat-icon icon-yellow">⭐</div>
+          </div>
+          <div class="emp-stat-card">
+            <div>
+              <div class="emp-stat-lbl">Pending Leave</div>
+              <div class="emp-stat-val">3</div>
+              <div class="emp-stat-sub">Needs review</div>
+            </div>
+            <div class="emp-stat-icon icon-red">📅</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filter-row">
+            <div class="filter-tabs">
+              <button class="filter-tab active" onclick="setEmployeeFilter('All')">All Members</button>
+              <button class="filter-tab" onclick="setEmployeeFilter('On Duty')">Active</button>
+              <button class="filter-tab" onclick="setEmployeeFilter('Off Duty')">Inactive</button>
+            </div>
+            <button class="filter-btn" onclick="alert('Filter applied')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+              Filter
+            </button>
+            <select class="sort-select" id="employeeSortSelect" onchange="render()">
+              <option value="perfDesc">Performance (High to Low)</option>
+              <option value="nameAsc">Name A-Z</option>
+              <option value="idDesc">Recently Added</option>
+            </select>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Performance</th>
+                <th>Active Task</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="employeeTableBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <span class="showing-text" id="employeeShowingText">Showing 4 of 24 team members</span>
+            <div class="pagination">
+              <button class="pg-btn">‹</button>
+              <button class="pg-btn active">1</button>
+              <button class="pg-btn">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dept-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Department Distribution</div>
+              <a href="#" class="view-all-link" style="font-size:13px;">Details</a>
+            </div>
+            <div class="dept-dist">
+              <div class="dept-bar"><div class="dept-fill" style="height:80px;"></div><div class="dept-lbl">Field</div></div>
+              <div class="dept-bar"><div class="dept-fill" style="height:50px;"></div><div class="dept-lbl">Logistics</div></div>
+              <div class="dept-bar"><div class="dept-fill" style="height:35px;"></div><div class="dept-lbl">Legal</div></div>
+              <div class="dept-bar"><div class="dept-fill" style="height:60px;"></div><div class="dept-lbl">Admin</div></div>
+            </div>
+          </div>
+          <div class="training-card">
+            <div class="training-title">Internal Training</div>
+            <div class="training-sub">3 new compliance modules available for your team.</div>
+            <button class="training-btn" onclick="alert('Modules successfully dispatched to active nodes.')">Assign Modules</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENT PAGE -->
+      <div class="page" id="page-client">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Client Management</div>
+            <div class="page-sub">Oversee active contracts and manage tactical operations.</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-dark" onclick="alert('Exporting client records CSV...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export List
+            </button>
+            <button class="btn-gold" onclick="openModal('clientModal')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add New Client
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-row stats-4">
+          <div class="stat-card">
+            <div class="stat-label">Total Clients</div>
+            <div class="stat-value" id="clientStatTotal">4</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Projects</div>
+            <div class="stat-value" id="clientStatActive">2</div>
+            <div class="stat-sub">Ongoing</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Critical Tasks</div>
+            <div class="stat-value" id="clientStatCritical" style="color:#e53935;">1</div>
+            <div class="stat-sub" style="color:#e53935;">Require Action</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value">$4.2M</div>
+            <div class="stat-sub">Q3-24</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div style="display:flex;gap:10px;">
+              <button class="filter-btn" onclick="alert('Filters updated')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+                Filters
+              </button>
+              <select class="sort-select" style="margin:0;" id="clientStatusFilter" onchange="render()">
+                <option value="ALL">All Statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="ON HOLD">On Hold</option>
+                <option value="CRITICAL">Critical</option>
+              </select>
+            </div>
+            <span class="showing-text" id="clientShowingText">Showing entries</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Client Name</th>
+                <th>Project Status</th>
+                <th>Assigned Lead</th>
+                <th>Progress</th>
+                <th>Due Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clientTableBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Client Concentration Map</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#888;"><span style="width:8px;height:8px;background:#111;border-radius:50%;display:inline-block;"></span> Managed Regions</div>
+            </div>
+            <div class="conc-map">
+              <svg width="260" height="140" viewBox="0 0 260 140" class="conc-map-inner">
+                <path d="M30,70 L80,40 L130,60 L160,30 L200,50 L230,70 L200,100 L160,120 L100,110 L60,100 Z" fill="none" stroke="#555" stroke-width="1.5"/>
+                <path d="M80,40 L100,20 L130,60" fill="none" stroke="#555" stroke-width="1"/>
+                <path d="M130,60 L150,80 L160,120" fill="none" stroke="#555" stroke-width="1"/>
+                <path d="M60,100 L40,120 L30,70" fill="none" stroke="#555" stroke-width="1"/>
+              </svg>
+              <div class="conc-dot" style="top:40%;left:28%;"></div>
+              <div class="conc-dot" style="top:60%;left:52%;"></div>
+              <div class="conc-dot" style="top:50%;left:72%;"></div>
+            </div>
+          </div>
+          <div class="deadline-card" id="upcomingDeadlinesCard">
+            <!-- Dynamic deadlines -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TASKS PAGE -->
+      <div class="page" id="page-tasks">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Task Management</div>
+            <div class="page-sub">Assign workflows and monitor delivery efficiency across teams.</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-dark" onclick="alert('Exporting unassigned queue logs...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Progress
+            </button>
+            <button class="btn-gold" onclick="openAssignTaskModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Create New Task
+            </button>
+          </div>
+        </div>
+
+        <div class="task-stats">
+          <div class="task-stat">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8" style="margin-bottom:4px;"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="stat-badge badge-green" style="position:absolute;top:14px;right:14px;">↑12%</span>
+            <div class="ts-lbl">Unassigned Tasks</div>
+            <div class="ts-val" id="tasksStatUnassigned">3</div>
+          </div>
+          <div class="task-stat">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8" style="margin-bottom:4px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span style="position:absolute;top:14px;right:14px;font-size:11px;color:#888;">Current Load</span>
+            <div class="ts-lbl">In Progress</div>
+            <div class="ts-val" id="tasksStatInProgress">4</div>
+          </div>
+          <div class="task-stat">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8" style="margin-bottom:4px;"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span style="position:absolute;top:14px;right:14px;font-size:11px;color:#4caf50;font-weight:700;">✓ Target Met</span>
+            <div class="ts-lbl">Completed Today</div>
+            <div class="ts-val">56</div>
+          </div>
+          <div class="task-stat">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="1.8" style="margin-bottom:4px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span style="position:absolute;top:14px;right:14px;font-size:11px;color:#e53935;font-weight:700;">Critical</span>
+            <div class="ts-lbl">Delayed Deliveries</div>
+            <div class="ts-val" style="color:#e53935;">01</div>
+          </div>
+        </div>
+
+        <div class="task-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Unassigned Queue</div>
+              <button class="btn-outline" onclick="sortUnassignedQueue()">Priority Sort</button>
+            </div>
+            <div id="unassignedQueueContainer">
+              <!-- Dynamic queue items -->
+            </div>
+          </div>
+
+          <div>
+            <div class="avail-card" id="availAssigneesCard">
+              <!-- Dynamic employee workloads -->
+            </div>
+            <div class="live-activity" id="tasksLiveActivityCard">
+              <!-- Dynamic live activities -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACKING PAGE -->
+      <div class="page" id="page-tracking">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Real-time Employee Tracking</div>
+            <div class="page-sub">Live operational status of field executives across the division.</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-dark" onclick="alert('Exporting active routes log...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Log
+            </button>
+            <button class="btn-gold" onclick="syncTrackingFeed()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Sync Dashboard
+            </button>
+          </div>
+        </div>
+
+        <div class="tracking-stats">
+          <div class="track-stat">
+            <div class="track-stat-icon icon-green">✓</div>
+            <div>
+              <div class="track-stat-lbl">Checked In</div>
+              <div class="track-stat-val" id="trackStatCheckedIn">11/12</div>
+            </div>
+          </div>
+          <div class="track-stat">
+            <div class="track-stat-icon icon-yellow">⚠</div>
+            <div>
+              <div class="track-stat-lbl">Late Arrival</div>
+              <div class="track-stat-val" id="trackStatLateArrival">02</div>
+            </div>
+          </div>
+          <div class="track-stat">
+            <div class="track-stat-icon icon-blue">↔</div>
+            <div>
+              <div class="track-stat-lbl">Active Routes</div>
+              <div class="track-stat-val" id="trackStatActiveRoutes">08</div>
+            </div>
+          </div>
+          <div class="track-stat">
+            <div class="track-stat-icon" style="background:#f3e5f5;font-size:20px;">◔</div>
+            <div>
+              <div class="track-stat-lbl">Avg Productivity</div>
+              <div class="track-stat-val" id="trackStatProductivity">94.2%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Executive Status Feed</div>
+            <div style="display:flex;gap:10px;">
+              <span style="font-size:12px;color:#4caf50;display:flex;align-items:center;gap:4px;" id="trackCountOnline"><span style="width:8px;height:8px;background:#4caf50;border-radius:50%;"></span>8 Online</span>
+              <span style="font-size:12px;color:#e53935;display:flex;align-items:center;gap:4px;" id="trackCountOffline"><span style="width:8px;height:8px;background:#e53935;border-radius:50%;"></span>3 Offline</span>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="trackingTableBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="page-analytics">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Team Analytics Overview</div>
+            <div class="page-sub">Real-time productivity distribution and operational performance tracking.</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-dark" onclick="alert('Exporting metrics PDF...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export PDF
+            </button>
+            <button class="btn-gold" onclick="alert('Re-calculating metrics across active division nodes...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Update Data
+            </button>
+          </div>
+        </div>
+
+        <div class="analytics-stats">
+          <div class="an-stat">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div class="an-lbl">Efficiency Index</div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0a500" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="an-val" id="analyticsEfficiencyIndex">94.2%</div>
+            <div class="an-trend">▲ +2.4% vs last week</div>
+            <div style="height:4px;background:#eee;border-radius:2px;margin-top:12px;"><div style="height:100%;width:94%;background:#111;border-radius:2px;"></div></div>
+          </div>
+          <div class="an-stat">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div class="an-lbl">Team Milestones</div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+            </div>
+            <div class="an-val">28/32</div>
+            <div style="font-size:12px;color:#888;margin-top:4px;">Q3 Objectives Status</div>
+            <div style="display:flex;margin-top:10px;">
+              <div class="agent-face" style="background:#e57373;border-color:#fff;">A</div>
+              <div class="agent-face" style="background:#64b5f6;border-color:#fff;">B</div>
+              <div class="agent-face" style="background:#81c784;border-color:#fff;">C</div>
+              <div class="agent-face agent-more" style="background:#f0a500;">+12</div>
+            </div>
+          </div>
+          <div class="an-stat">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div class="an-lbl">Avg Resolution Time</div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="an-val">1.4h</div>
+            <div style="font-size:12px;color:#888;margin-top:4px;">▼ -0.2h optimization needed</div>
+            <div style="display:flex;gap:4px;margin-top:10px;">
+              <div style="height:20px;width:24px;background:#333;border-radius:2px;"></div>
+              <div style="height:28px;width:24px;background:#555;border-radius:2px;"></div>
+              <div style="height:22px;width:24px;background:#444;border-radius:2px;"></div>
+              <div style="height:32px;width:24px;background:#333;border-radius:2px;"></div>
+              <div style="height:18px;width:24px;background:#555;border-radius:2px;"></div>
+              <div style="height:26px;width:24px;background:#444;border-radius:2px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-area">
+          <div class="chart-title">
+            Performance Trends (Operational Flow vs. Target)
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot ld-dark"></div> Operational Flow</div>
+              <div class="legend-item"><div class="legend-dot ld-light"></div> Target Baseline</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 900 200" class="chart-svg">
+            <path d="M20,160 C100,158 200,155 300,150 C400,145 500,140 600,136 C700,132 800,128 880,125" fill="none" stroke="#ddd" stroke-width="2" stroke-dasharray="6,4"/>
+            <path d="M20,160 C60,155 90,150 120,140 C150,130 170,135 200,120 C230,105 260,115 300,95 C340,75 360,105 400,90 C440,75 470,80 510,60 C550,40 600,55 650,45 C700,35 750,38 800,30 C840,24 870,22 880,20 L880,200 L20,200 Z" fill="#f5f0e0" opacity="0.5"/>
+            <path d="M20,160 C60,155 90,150 120,140 C150,130 170,135 200,120 C230,105 260,115 300,95 C340,75 360,105 400,90 C440,75 470,80 510,60 C550,40 600,55 650,45 C700,35 750,38 800,30 C840,24 870,22 880,20" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+            <text x="20" y="195" font-size="11" fill="#aaa">WK 01</text>
+            <text x="100" y="195" font-size="11" fill="#aaa">WK 02</text>
+            <text x="190" y="195" font-size="11" fill="#aaa">WK 03</text>
+            <text x="280" y="195" font-size="11" fill="#aaa">WK 04</text>
+            <text x="380" y="195" font-size="11" fill="#aaa">WK 05</text>
+            <text x="475" y="195" font-size="11" fill="#aaa">WK 06</text>
+            <text x="570" y="195" font-size="11" fill="#aaa">WK 07</text>
+            <text x="660" y="195" font-size="11" fill="#aaa">WK 08</text>
+            <text x="750" y="195" font-size="11" fill="#aaa">WK 09</text>
+            <text x="840" y="195" font-size="11" fill="#aaa">WK 10</text>
+            <circle cx="400" cy="90" r="5" fill="#1a1a1a"/>
+            <circle cx="880" cy="20" r="5" fill="#1a1a1a"/>
+          </svg>
+        </div>
+
+        <div class="analytics-bottom">
+          <div class="top-emp-table">
+            <div class="card-header">
+              <div class="card-title">Top Performing Employees</div>
+              <a class="view-all-link" style="margin:0;" onclick="showPage('employee')">Full Leaderboard</a>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Designation</th>
+                  <th>Tasks Completed</th>
+                  <th>Efficiency</th>
+                  <th>Trend</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsTopTableBody">
+                <!-- Dynamic top performers -->
+              </tbody>
+            </table>
+          </div>
+          <div class="domain-card">
+            <div class="card-title" style="margin-bottom:16px;">Task Domain Distribution</div>
+            <div class="domain-item">
+              <div class="domain-label"><span>Software Development</span><span>42%</span></div>
+              <div class="domain-bar"><div class="domain-fill" style="width:42%"></div></div>
+            </div>
+            <div class="domain-item">
+              <div class="domain-label"><span>Marketing Strategy</span><span>28%</span></div>
+              <div class="domain-bar"><div class="domain-fill" style="width:28%"></div></div>
+            </div>
+            <div class="domain-item">
+              <div class="domain-label"><span>Compliance</span><span>18%</span></div>
+              <div class="domain-bar"><div class="domain-fill" style="width:18%"></div></div>
+            </div>
+            <div class="domain-item">
+              <div class="domain-label"><span>Operations</span><span>12%</span></div>
+              <div class="domain-bar"><div class="domain-fill" style="width:12%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INCENTIVE PAGE -->
+      <div class="page" id="page-incentive">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Team Incentive Performance</div>
+            <div class="page-sub">Real-time tracking of quarterly payouts and individual performance metrics.</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn-dark" onclick="alert('Exporting payouts breakdown sheet...')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Report
+            </button>
+            <button class="btn-gold" onclick="adjustIncentivePool()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Manual Adjust
+            </button>
+          </div>
+        </div>
+
+        <div class="incentive-stats">
+          <div class="inc-stat">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+              <div class="inc-lbl">Total Incentive Pool</div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="inc-val" id="incPoolValue">$14,250.00</div>
+            <div class="inc-trend">▲ 12.5% vs Last Month</div>
+          </div>
+          <div class="inc-stat">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+              <div class="inc-lbl">Payout Readiness</div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="inc-val">88.4%</div>
+            <div style="height:4px;background:#eee;border-radius:2px;margin-top:8px;"><div style="height:100%;width:88%;background:#111;border-radius:2px;"></div></div>
+          </div>
+          <div class="inc-stat">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+              <div class="inc-lbl">Next Payout Date</div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0a500" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="inc-val">Oct 30, 2026</div>
+            <div style="font-size:12px;color:#888;margin-top:4px;">🕐 12 Days Remaining</div>
+          </div>
+        </div>
+
+        <div class="inc-grid">
+          <div class="card">
+            <div class="month-header" style="margin-bottom:16px;">
+              <div class="card-title">Monthly Allocation Trends</div>
+              <select class="period-select" style="border:none; background:none; outline:none;" onclick="alert('Displaying monthly projection models')"><option>Last 6 Months</option></select>
+            </div>
+            <div class="bar-chart-wrap">
+              <div class="bar-month">
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;">
+                  <div class="bar-stack bar-light" style="height:20px;"></div>
+                  <div class="bar-stack bar-dark" style="height:70px;"></div>
+                </div>
+                <div class="bar-label">May</div>
+              </div>
+              <div class="bar-month">
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;">
+                  <div class="bar-stack bar-light" style="height:15px;"></div>
+                  <div class="bar-stack bar-dark" style="height:80px;"></div>
+                </div>
+                <div class="bar-label">Jun</div>
+              </div>
+              <div class="bar-month">
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;">
+                  <div class="bar-stack bar-light" style="height:25px;"></div>
+                  <div class="bar-stack bar-dark" style="height:90px;"></div>
+                </div>
+                <div class="bar-label">Jul</div>
+              </div>
+              <div class="bar-month">
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;">
+                  <div class="bar-stack bar-light" style="height:30px;"></div>
+                  <div class="bar-stack bar-dark" style="height:85px;"></div>
+                </div>
+                <div class="bar-label">Aug</div>
+              </div>
+              <div class="bar-month">
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;">
+                  <div class="bar-stack bar-light" style="height:28px;"></div>
+                  <div class="bar-stack bar-dark" style="height:88px;"></div>
+                </div>
+                <div class="bar-label">Sep</div>
+              </div>
+              <div class="bar-month">
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%;">
+                  <div class="bar-stack bar-light" style="height:20px;"></div>
+                  <div class="bar-stack bar-highlight" style="height:110px;"></div>
+                </div>
+                <div class="bar-label bar-active-label">Oct</div>
+              </div>
+            </div>
+
+            <div style="margin-top:20px;">
+              <div class="card-header" style="margin-bottom:10px;">
+                <div class="card-title">Team Incentive Leaderboard</div>
+                <a class="view-all-link" style="margin:0;font-size:13px;" onclick="showPage('employee')">View Full Rank</a>
+              </div>
+              <div id="incentiveLeaderboardContainer">
+                <!-- Dynamic ranking rows -->
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="pool-alloc" style="margin-bottom:16px;">
+              <div class="pool-title">Pool Allocation</div>
+              <div class="pool-item">
+                <div class="pool-label">Direct Sales</div>
+                <div class="pool-pct">55%</div>
+              </div>
+              <div class="pool-bar"><div class="pool-fill" style="width:55%"></div></div>
+              <div class="pool-item">
+                <div class="pool-label">Upsell Actions</div>
+                <div class="pool-pct">30%</div>
+              </div>
+              <div class="pool-bar"><div class="pool-fill" style="width:30%"></div></div>
+              <div class="pool-item">
+                <div class="pool-label">Retention Bonus</div>
+                <div class="pool-pct">15%</div>
+              </div>
+              <div class="pool-bar"><div class="pool-fill" style="width:15%"></div></div>
+              <div class="pool-note">
+                <span style="color:#f0a500;">ⓘ</span>
+                Allocations are adjusted based on Q4 priority goals for retention.
+              </div>
+            </div>
+
+            <div class="payout-card">
+              <div class="payout-header">
+                <div class="payout-title">Pending Payout Validations</div>
+                <span class="payout-badge" id="pendingPayoutsCount">3 Required</span>
+              </div>
+              <div id="payoutClaimsContainer">
+                <!-- Dynamic payout validation cards -->
+              </div>
+              <button class="view-claims-btn" onclick="alert('Viewing all pending validations details...')">View All Pending Claims</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL OVERLAYS -->
+<div id="modalOverlay" class="modal-overlay" onclick="closeAllModals()"></div>
+
+<!-- ASSIGN TASK MODAL -->
+<div id="taskModal" class="modal-card">
+  <button class="modal-close" onclick="closeModal('taskModal')">&times;</button>
+  <div class="modal-title">Assign Operations Task</div>
+  
+  <div class="modal-field">
+    <label class="modal-label">Task Title</label>
+    <input type="text" id="taskTitleInput" class="modal-input" placeholder="e.g. GSTR-3B Reconciliation">
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Client Name</label>
+    <input type="text" id="taskClientInput" class="modal-input" placeholder="e.g. Reliance Industries Ltd.">
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Assign To</label>
+    <select id="taskAssigneeSelect" class="modal-select">
+      <!-- Dynamic list -->
+    </select>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <div class="modal-field" style="flex:1;">
+      <label class="modal-label">Due Date</label>
+      <input type="text" id="taskDueDateInput" class="modal-input" placeholder="e.g. Oct 24, 2026">
+    </div>
+    <div class="modal-field" style="flex:1;">
+      <label class="modal-label">Priority</label>
+      <select id="taskPrioritySelect" class="modal-select">
+        <option value="Standard">Standard</option>
+        <option value="High">High</option>
+      </select>
+    </div>
+  </div>
+  
+  <div class="modal-actions">
+    <button class="btn-outline" style="height:38px; padding:0 18px;" onclick="closeModal('taskModal')">Cancel</button>
+    <button class="btn-gold" style="height:38px;" onclick="saveTask()">Assign Task</button>
+  </div>
+</div>
+
+<!-- ONBOARD EMPLOYEE MODAL -->
+<div id="employeeModal" class="modal-card">
+  <button class="modal-close" onclick="closeModal('employeeModal')">&times;</button>
+  <div class="modal-title">Onboard New Executive</div>
+  
+  <div class="modal-field">
+    <label class="modal-label">Full Name</label>
+    <input type="text" id="employeeNameInput" class="modal-input" placeholder="e.g. Rajesh Kumar">
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Designation / Role</label>
+    <input type="text" id="employeeRoleInput" class="modal-input" placeholder="e.g. Field Executive Level 1">
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Department</label>
+    <select id="employeeDeptInput" class="modal-select">
+      <option value="Field Ops">Field Ops</option>
+      <option value="Logistics">Logistics</option>
+      <option value="Compliance">Compliance</option>
+      <option value="Legal">Legal</option>
+      <option value="Admin">Admin</option>
+    </select>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <div class="modal-field" style="flex:1;">
+      <label class="modal-label">Current Status</label>
+      <select id="employeeStatusSelect" class="modal-select">
+        <option value="On Duty">On Duty</option>
+        <option value="In Transit">In Transit</option>
+        <option value="Off Duty">Off Duty</option>
+        <option value="Urgent Task">Urgent Task</option>
+      </select>
+    </div>
+    <div class="modal-field" style="flex:1;">
+      <label class="modal-label">Performance %</label>
+      <input type="number" id="employeePerfInput" class="modal-input" min="0" max="100" placeholder="e.g. 90">
+    </div>
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Active Task</label>
+    <input type="text" id="employeeTaskInput" class="modal-input" placeholder="e.g. Site verification (Leave blank if none)">
+  </div>
+  
+  <div class="modal-actions">
+    <button class="btn-outline" style="height:38px; padding:0 18px;" onclick="closeModal('employeeModal')">Cancel</button>
+    <button class="btn-gold" style="height:38px;" onclick="saveEmployee()">Onboard</button>
+  </div>
+</div>
+
+<!-- ADD CLIENT MODAL -->
+<div id="clientModal" class="modal-card">
+  <button class="modal-close" onclick="closeModal('clientModal')">&times;</button>
+  <div class="modal-title">Register New Client</div>
+  
+  <div class="modal-field">
+    <label class="modal-label">Client Name</label>
+    <input type="text" id="clientNameInput" class="modal-input" placeholder="e.g. Infosys Technologies">
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Industry Sector</label>
+    <input type="text" id="clientIndustryInput" class="modal-input" placeholder="e.g. Software & IT Services">
+  </div>
+  <div style="display:flex; gap:10px;">
+    <div class="modal-field" style="flex:1;">
+      <label class="modal-label">Project Status</label>
+      <select id="clientStatusSelect" class="modal-select">
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="ON HOLD">ON HOLD</option>
+        <option value="PLANNING">PLANNING</option>
+        <option value="CRITICAL">CRITICAL</option>
+      </select>
+    </div>
+    <div class="modal-field" style="flex:1;">
+      <label class="modal-label">Project Progress %</label>
+      <input type="number" id="clientProgressInput" class="modal-input" min="0" max="100" placeholder="e.g. 45">
+    </div>
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Filing Due Date</label>
+    <input type="text" id="clientDueDateInput" class="modal-input" placeholder="e.g. Nov 15, 2026">
+  </div>
+  
+  <div class="modal-actions">
+    <button class="btn-outline" style="height:38px; padding:0 18px;" onclick="closeModal('clientModal')">Cancel</button>
+    <button class="btn-gold" style="height:38px;" onclick="saveClient()">Register Client</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsModal" class="modal-card">
+  <button class="modal-close" onclick="closeModal('settingsModal')">&times;</button>
+  <div class="modal-title">Portal Settings</div>
+  
+  <div class="modal-field">
+    <label class="modal-label">User Profile Name</label>
+    <input type="text" id="settingsUserName" class="modal-input" placeholder="e.g. Alex Thompson">
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Role</label>
+    <input type="text" id="settingsUserRole" class="modal-input" placeholder="e.g. Team Lead">
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Division / Branch</label>
+    <input type="text" id="settingsUserDivision" class="modal-input" placeholder="e.g. Central Division">
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Portal Theme</label>
+    <select id="settingsTheme" class="modal-select">
+      <option value="default">Default Modern HSL</option>
+      <option value="classic">Classic Dark Gold</option>
+      <option value="corporate">Corporate Blue</option>
+    </select>
+  </div>
+  <div class="modal-field">
+    <label class="modal-label">Data Refresh Rate</label>
+    <select id="settingsRefresh" class="modal-select">
+      <option value="realtime">Real-Time Simulation (30s)</option>
+      <option value="manual">Manual Refresh Only</option>
+    </select>
+  </div>
+  
+  <div class="modal-actions" style="justify-content: space-between; align-items: center;">
+    <button class="btn-outline" style="border-color: #ef4444; color: #ef4444; height:38px; padding:0 18px;" onclick="resetDatabase()">Reset Database</button>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-outline" style="height:38px; padding:0 18px;" onclick="closeModal('settingsModal')">Cancel</button>
+      <button class="btn-gold" style="height:38px;" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- HELP CENTER MODAL -->
+<div id="helpModal" class="modal-card" style="width: 550px;">
+  <button class="modal-close" onclick="closeModal('helpModal')">&times;</button>
+  <div class="modal-title">Help & Documentation Center</div>
+  
+  <div style="max-height: 350px; overflow-y: auto; padding-right: 10px; font-size: 13.5px; color: #444; line-height: 1.6;">
+    <h4 style="margin-bottom: 6px; color: #111;">💡 Quick Start Guide</h4>
+    <p style="margin-bottom: 12px;">This portal is designed for Team Leads and Operations Managers to manage task distribution, compliance timelines, field executive locations, and payouts in real-time.</p>
+    
+    <h4 style="margin-bottom: 6px; color: #111;">📋 Actionable Workflow Tips</h4>
+    <ul style="margin-left: 20px; margin-bottom: 12px; list-style-type: square;">
+      <li><strong>Assign Tasks:</strong> Go to the <strong>Task assigning</strong> tab, click "Assign" on any item in the Unassigned Queue, and select an active employee.</li>
+      <li><strong>Employee Profile:</strong> Click any employee's row or details button to view their attendance history and performance ratings.</li>
+      <li><strong>Claim Validations:</strong> In the <strong>Incentive</strong> tab, review pending payout commission claims. Clicking "Approve" adds the amount back to the Team Incentive Pool.</li>
+      <li><strong>Excel / CSV Export:</strong> Use the "Export" buttons in any tab to generate spreadsheet files from database tables.</li>
+    </ul>
+
+    <h4 style="margin-bottom: 6px; color: #111;">⌨ System Shortcuts</h4>
+    <table style="width: 100%; font-size: 12.5px; border-collapse: collapse; margin-bottom: 12px;">
+      <tr style="border-bottom: 1px solid #eee;"><td style="padding: 6px 0; font-weight: 600;">Shift + A</td><td style="padding: 6px 0;">Open Task Assigning Dialog</td></tr>
+      <tr style="border-bottom: 1px solid #eee;"><td style="padding: 6px 0; font-weight: 600;">Shift + S</td><td style="padding: 6px 0;">Open Portal Settings</td></tr>
+      <tr style="border-bottom: 1px solid #eee;"><td style="padding: 6px 0; font-weight: 600;">Esc</td><td style="padding: 6px 0;">Close all open popups/drawers</td></tr>
+    </table>
+    
+    <h4 style="margin-bottom: 6px; color: #111;">📞 Operations Support</h4>
+    <p>For escalation of delayed audits, contact division helpdesk at <code>ops-support@complianceos.com</code>.</p>
+  </div>
+  
+  <div class="modal-actions">
+    <button class="btn-gold" style="height:38px;" onclick="closeModal('helpModal')">Close Help Center</button>
+  </div>
+</div>
+
+<!-- EMPLOYEE DETAILS MODAL -->
+<div id="employeeDetailsModal" class="modal-card" style="width: 520px;">
+  <button class="modal-close" onclick="closeModal('employeeDetailsModal')">&times;</button>
+  <div class="modal-title" id="empDetailModalTitle">Employee Profile</div>
+  
+  <div style="display:flex; align-items:center; gap:16px; padding-bottom:16px; border-bottom:1px solid #eee; margin-bottom:16px;">
+    <div id="empDetailAvatar" style="width:64px; height:64px; border-radius:50%; background:#f0a500; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; background-size: cover; background-position: center;"></div>
+    <div>
+      <div id="empDetailName" style="font-size:18px; font-weight:700; color:#111;">John Doe</div>
+      <div id="empDetailRole" style="font-size:13px; color:#666; margin-top:2px;">Field Agent · Level 2</div>
+      <div id="empDetailID" style="font-size:11px; color:#999; margin-top:1px;">ID: EMP-001</div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+    <div style="background:#fafafa; border-radius:8px; padding:12px; border:1.5px solid #f0f0f0;">
+      <div style="font-size:10px; font-weight:600; text-transform:uppercase; color:#888; letter-spacing:0.5px;">Performance Rating</div>
+      <div id="empDetailPerf" style="font-size:20px; font-weight:700; color:#111; margin-top:4px;">92%</div>
+    </div>
+    <div style="background:#fafafa; border-radius:8px; padding:12px; border:1.5px solid #f0f0f0;">
+      <div style="font-size:10px; font-weight:600; text-transform:uppercase; color:#888; letter-spacing:0.5px;">Active Task</div>
+      <div id="empDetailActiveTask" style="font-size:13px; font-weight:600; color:#111; margin-top:4px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">Site verification</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <div style="font-size:11px; font-weight:600; text-transform:uppercase; color:#888; letter-spacing:0.5px; margin-bottom:6px;">Historical Performance Trend</div>
+    <div style="height:100px; background:#fff; border:1.5px solid #eee; border-radius:8px; display:flex; align-items:flex-end; padding:8px; justify-content:space-around; gap:8px;" id="empDetailTrendChart">
+      <!-- Dynamic SVG Trend Bars/Points -->
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <div style="font-size:11px; font-weight:600; text-transform:uppercase; color:#888; letter-spacing:0.5px; margin-bottom:6px;">Check-In Records</div>
+    <table style="width:100%; font-size:12.5px; border-collapse:collapse;">
+      <tr style="border-bottom: 1.5px solid #eee; background:#fafafa; font-weight:600; text-align:left;">
+        <th style="padding:6px 8px;">Date</th>
+        <th style="padding:6px 8px;">Check-In Time</th>
+        <th style="padding:6px 8px;">Status</th>
+      </tr>
+      <tbody id="empDetailAttendanceBody">
+        <!-- Dynamic checkins -->
+      </tbody>
+    </table>
+  </div>
+  
+  <div class="modal-actions">
+    <button class="btn-outline" style="height:38px; padding:0 18px;" onclick="closeModal('employeeDetailsModal')">Close Profile</button>
+    <button class="btn-gold" style="height:38px;" id="empDetailAssignBtn">Assign New Task</button>
+  </div>
+</div>
+
+<!-- EXECUTIVE TRANSIT MODAL -->
+<div id="routeModal" class="modal-card" style="width: 460px;">
+  <button class="modal-close" onclick="closeModal('routeModal')">&times;</button>
+  <div class="modal-title">Live Transit & Navigation</div>
+  
+  <div style="background:#1a1a1a; color:#fff; padding:16px; border-radius:10px; margin-bottom:16px; font-family:monospace;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span style="color:#f0a500; font-weight:bold;">TRACKING NODE #EXE-LIV</span>
+      <span style="background:#4caf50; color:#fff; font-size:10px; padding:2px 6px; border-radius:3px; font-weight:bold;">SIGNAL OK</span>
+    </div>
+    <div style="font-size:13px; margin-bottom:4px;">EXECUTIVE: <span id="routeModalName" style="color:#fff;">Rajesh Kumar</span></div>
+    <div style="font-size:13px; margin-bottom:4px;">LOCATION: <span id="routeModalLocation" style="color:#fff;">📍 Sector 62, Noida</span></div>
+    <div style="font-size:13px; margin-bottom:4px;">ACTIVE DESTINATION: <span id="routeModalDest" style="color:#fff;">Client Hub - Site B</span></div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:center; margin-bottom:16px;">
+    <div style="background:#fafafa; border:1px solid #eee; padding:10px; border-radius:8px;">
+      <div style="font-size:9px; color:#888; text-transform:uppercase;">Speed</div>
+      <div id="routeModalSpeed" style="font-size:16px; font-weight:700; color:#111; margin-top:2px;">24 km/h</div>
+    </div>
+    <div style="background:#fafafa; border:1px solid #eee; padding:10px; border-radius:8px;">
+      <div style="font-size:9px; color:#888; text-transform:uppercase;">ETA</div>
+      <div id="routeModalETA" style="font-size:16px; font-weight:700; color:#111; margin-top:2px;">14 mins</div>
+    </div>
+    <div style="background:#fafafa; border:1px solid #eee; padding:10px; border-radius:8px;">
+      <div style="font-size:9px; color:#888; text-transform:uppercase;">Compliance</div>
+      <div style="font-size:16px; font-weight:700; color:#4caf50; margin-top:2px;">GREEN</div>
+    </div>
+  </div>
+
+  <!-- Simulated interactive mini-route visual -->
+  <div style="height:120px; background:#f0f0f0; border-radius:8px; border:1.5px solid #ddd; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+    <div style="position:absolute; inset:0; background-image:linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px); background-size:15px 15px;"></div>
+    <!-- Simple route line -->
+    <svg width="100%" height="100%" style="position:absolute; top:0; left:0;">
+      <path d="M 50 60 Q 200 20 380 60" fill="none" stroke="#ccc" stroke-width="4" stroke-dasharray="5,5"></path>
+      <path d="M 50 60 Q 200 20 230 45" fill="none" stroke="#f0a500" stroke-width="4"></path>
+      <circle cx="50" cy="60" r="6" fill="#111"></circle>
+      <circle cx="380" cy="60" r="6" fill="#e53935"></circle>
+      <circle cx="230" cy="45" r="8" fill="#f0a500" stroke="#fff" stroke-width="2" style="animation: pulse-slow 2s infinite;"></circle>
+    </svg>
+    <div style="position:absolute; bottom:8px; left:12px; font-size:10px; font-weight:600; color:#666;">Origin (Checkin)</div>
+    <div style="position:absolute; bottom:8px; right:12px; font-size:10px; font-weight:600; color:#e53935;">Client Site</div>
+  </div>
+
+  <div class="modal-actions">
+    <button class="btn-gold" style="height:38px; width:100%;" onclick="closeModal('routeModal')">Close Map View</button>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION CONTAINER -->
+<div id="toastContainer" style="position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px; pointer-events:none;"></div>
+
+<script>
+// centralized client-side data state
+const DB = {
+  currentUser: { name: 'Alex Thompson', role: 'Team Lead', init: 'AT' },
+  employees: [
+    { id: 'EMP-2024-001', name: 'Aditi Sharma', role: 'Senior Field Agent', status: 'On Duty', performance: 94, activeTask: 'Client Site A - Audit', avatar: 'https://i.pravatar.cc/36?img=47', checkin: '08:45 AM', checkout: '--:--', location: 'Cyber City, Hub 4', checkinStatus: 'On Time' },
+    { id: 'EMP-2024-042', name: 'Rohan Varma', role: 'Logistics Lead', status: 'In Transit', performance: 82, activeTask: 'Warehouse Shift 2', avatar: 'https://i.pravatar.cc/36?img=12', checkin: '09:12 AM', checkout: '--:--', location: 'Sector 62', checkinStatus: 'Late (12m)' },
+    { id: 'EMP-2023-115', name: 'Priya Singh', role: 'Compliance Officer', status: 'Off Duty', performance: 98, activeTask: 'None', avatar: 'https://i.pravatar.cc/36?img=32', checkin: '--:--', checkout: '--:--', location: 'Residential Address', checkinStatus: '' },
+    { id: 'EMP-2024-088', name: 'Vikram Malhotra', role: 'Operations Jr.', status: 'Urgent Task', performance: 76, activeTask: 'Incident Report #992', avatar: 'https://i.pravatar.cc/36?img=15', checkin: '08:55 AM', checkout: '--:--', location: 'DLF Phase 2', checkinStatus: 'On Time' },
+    { id: 'EMP-2024-099', name: 'John Doe', role: 'Field Agent · Level 2', status: 'Off Duty', performance: 85, activeTask: 'None', avatar: 'https://i.pravatar.cc/36?img=33', checkin: '--:--', checkout: '--:--', location: 'Residential Address', checkinStatus: '' },
+    { id: 'EMP-2024-102', name: 'Sarah Miller', role: 'Lead Consultant', status: 'On Duty', performance: 98, activeTask: 'None', avatar: 'https://i.pravatar.cc/36?img=48', checkin: '08:30 AM', checkout: '--:--', location: 'Cyber City, Hub 4', checkinStatus: 'On Time' },
+    { id: 'EMP-2024-114', name: 'Robert Wilson', role: 'Analyst · Junior', status: 'Off Duty', performance: 72, activeTask: 'None', avatar: 'https://i.pravatar.cc/36?img=11', checkin: '--:--', checkout: '--:--', location: 'Residential Address', checkinStatus: '' },
+    { id: 'EMP-2024-125', name: 'Anita Kumar', role: 'System Admin', status: 'On Duty', performance: 91, activeTask: 'None', avatar: 'https://i.pravatar.cc/36?img=22', checkin: '08:40 AM', checkout: '--:--', location: 'Sector 62', checkinStatus: 'On Time' }
+  ],
+  clients: [
+    { name: 'Reliance Industries Ltd.', industry: 'Digital Transformation', status: 'ACTIVE', assignedLead: 'Sanya Malhotra', progress: 75, dueDate: 'Oct 24, 2026', logo: 'RI' },
+    { name: 'Tata Consultancy Services', industry: 'Cloud Migration', status: 'ON HOLD', assignedLead: 'Amitabh S.', progress: 32, dueDate: 'Nov 12, 2026', logo: 'TC' },
+    { name: 'HDFC Bank Corp', industry: 'Security Audit', status: 'PLANNING', assignedLead: 'Vikram Roy', progress: 10, dueDate: 'Dec 05, 2026', logo: 'HDFC' },
+    { name: 'Adani Group', industry: 'Infrastructure Monitoring', status: 'CRITICAL', assignedLead: 'Rohan Gupta', progress: 92, dueDate: 'Oct 18, 2026', logo: 'AD' }
+  ],
+  unassignedQueue: [
+    { id: 'UQ-1', title: 'Client Audit & Risk Assessment', client: 'Reliance Industries Ltd.', priority: 'High', est: '8 Hours', created: '2h ago' },
+    { id: 'UQ-2', title: 'Quarterly Tax Compliance Filing', client: 'TATA Group', priority: 'Standard', est: '4 Hours', created: '4h ago' },
+    { id: 'UQ-3', title: 'Document Verification – New Onboarding', client: 'Adani Enterprises', priority: 'Low', est: '2 Hours', created: '6h ago' }
+  ],
+  payoutClaims: [
+    { id: '8821', name: 'Direct Sales Commission', amt: 450, claimant: 'Emily Watson' },
+    { id: '8845', name: 'Upsell Multiplier', amt: 1200, claimant: 'Jordan Lee' },
+    { id: '8790', name: 'Annual Retention', amt: 3500, claimant: 'Sarah Jenkins' }
+  ],
+  activities: [
+    { time: '14:15 PM', text: 'Sarah Miller completed task "Client Audit - Reliance Ind."', tag: 'pending', tagText: '✦ Review pending' },
+    { time: '13:58 PM', text: 'System flagged Robert Wilson for idle time exceeding 30m.', tag: 'alert', tagText: '⊙ Alert sent' },
+    { time: '13:30 PM', text: 'Alex Thompson assigned 4 tasks to Night Shift A.', tag: 'processing', tagText: '↻ Processing...' },
+    { time: '13:10 PM', text: 'Incentive Pool updated for Q4 2023.', tag: 'policy', tagText: '⊙ Policy viewable' }
+  ],
+  incentivePool: 14250,
+  upcomingDeadlines: [
+    { title: 'Security Patch V2', client: 'HDFC Bank Corp', type: 'critical', hours: '4 hours' },
+    { title: 'UI Feedback Loop', client: 'Reliance Industries', type: 'urgent', hours: 'tomorrow' },
+    { title: 'Quarterly Report', client: 'Tata Consultancy', type: 'routine', hours: '3 days' }
+  ]
+};
+
+// Load database from localStorage or use default
+const DB_STORAGE_KEY = 'TL_PORTAL_DB';
+const ORIGINAL_DB = JSON.parse(JSON.stringify(DB)); // Keep a pristine copy
+if (localStorage.getItem(DB_STORAGE_KEY)) {
+  try {
+    const loadedDB = JSON.parse(localStorage.getItem(DB_STORAGE_KEY));
+    // Merge loaded data safely
+    Object.assign(DB, loadedDB);
+  } catch (e) {
+    console.error('Failed to load DB from localStorage, using defaults', e);
+  }
+}
+
+// Helper to save DB to localStorage
+function persistDB() {
+  localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(DB));
+}
+
+// Apply theme if set in localStorage
+document.addEventListener('DOMContentLoaded', () => {
+  if (DB.currentUser.theme && DB.currentUser.theme !== 'default') {
+    document.body.classList.add(`theme-${DB.currentUser.theme}`);
+  }
+  // Initialize inputs if elements exist
+  const topName = document.getElementById('topbarName');
+  if (topName && DB.currentUser.name) {
+    topName.textContent = DB.currentUser.name;
+    document.querySelector('.topbar-user .user-role').textContent = DB.currentUser.role;
+    document.querySelector('.topbar-user .user-avatar').textContent = DB.currentUser.init || 'AT';
+  }
+});
+
+// Toast notification function
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  
+  let icon = '✓';
+  if (type === 'warning') icon = '⚠';
+  else if (type === 'error') icon = '✗';
+  else if (type === 'info') icon = 'ℹ';
+  
+  toast.innerHTML = `<span style="font-weight:bold; font-size:16px;">${icon}</span> <span>${message}</span>`;
+  container.appendChild(toast);
+  
+  // Remove toast from DOM after animation completes
+  setTimeout(() => {
+    toast.style.animation = 'toastFadeOut 0.3s forwards';
+    setTimeout(() => {
+      toast.remove();
+    }, 300);
+  }, 2700);
+}
+
+let currentPage = 'dashboard';
+let currentEmployeeFilter = 'All';
+
+// login switching
+function goToDashboard() {
+  const email = document.getElementById('loginEmail').value;
+  if (!email) {
+    showToast('Please enter your authorization email', 'warning');
+    return;
+  }
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  render();
+}
+
+function goToLogin() {
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('loginPage').style.display = 'flex';
+}
+
+// switch pages
+function showPage(name, el) {
+  currentPage = name;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pageTarget = document.getElementById('page-' + name);
+  if (pageTarget) pageTarget.classList.add('active');
+  
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) {
+    el.classList.add('active');
+  } else {
+    // try to find by text if no element passed
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(nav => {
+      if (nav.textContent.toLowerCase().includes(name.slice(0, 5))) {
+        nav.classList.add('active');
+      }
+    });
+  }
+
+  const searches = {
+    dashboard: 'Search tasks, employees, or metrics...',
+    employee: 'Search team members...',
+    client: 'Search clients, projects, or tasks...',
+    tasks: 'Search tasks, employees, or clients...',
+    tracking: 'Search employees by name or ID...',
+    analytics: 'Search analytics, employees, or tasks...',
+    incentive: 'Search incentives, claims, or team members...'
+  };
+  document.getElementById('topbarSearch').placeholder = searches[name] || '';
+
+  const users = {
+    dashboard: { name: 'Alex Thompson', role: 'Team Lead', init: 'AT' },
+    employee: { name: 'Arjun Sharma', role: 'Team Lead', init: 'AS' },
+    client: { name: 'Alex Rivera', role: 'Team Lead', init: 'AR' },
+    tasks: { name: 'Aditi Sharma', role: 'Team Lead', init: 'AS' },
+    tracking: { name: 'Alex Thompson', role: 'Team Lead', init: 'AT' },
+    analytics: { name: 'Alexander Pierce', role: 'Lead Operations', init: 'AP' },
+    incentive: { name: 'Alex Rivera', role: 'Team Lead', init: 'AR' }
+  };
+  const u = users[name];
+  if (u) {
+    document.getElementById('topbarName').textContent = u.name;
+    document.querySelector('.topbar-user .user-role').textContent = u.role;
+    document.querySelector('.topbar-user .user-avatar').textContent = u.init;
+  }
+  
+  render();
+}
+
+// modals management
+function openModal(modalId) {
+  document.getElementById('modalOverlay').classList.add('active');
+  document.getElementById(modalId).classList.add('active');
+  
+  if (modalId === 'taskModal') {
+    // populate select assignees
+    const select = document.getElementById('taskAssigneeSelect');
+    select.innerHTML = '<option value="">-- Select Employee --</option>';
+    DB.employees.forEach(emp => {
+      if (emp.status !== 'Off Duty') {
+        select.innerHTML += `<option value="${emp.id}">${emp.name} (${emp.role})</option>`;
+      }
+    });
+  } else if (modalId === 'settingsModal') {
+    document.getElementById('settingsUserName').value = DB.currentUser.name;
+    document.getElementById('settingsUserRole').value = DB.currentUser.role;
+    document.getElementById('settingsUserDivision').value = DB.currentUser.division || 'Central Division';
+    document.getElementById('settingsTheme').value = DB.currentUser.theme || 'default';
+    document.getElementById('settingsRefresh').value = DB.currentUser.refresh || 'realtime';
+  }
+}
+
+function closeModal(modalId) {
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.getElementById(modalId).classList.remove('active');
+}
+
+function closeAllModals() {
+  document.querySelectorAll('.modal-card').forEach(m => m.classList.remove('active'));
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+// User Settings Functions
+function saveSettings() {
+  const name = document.getElementById('settingsUserName').value.trim();
+  const role = document.getElementById('settingsUserRole').value.trim();
+  const division = document.getElementById('settingsUserDivision').value.trim();
+  const theme = document.getElementById('settingsTheme').value;
+  const refresh = document.getElementById('settingsRefresh').value;
+  
+  if (!name || !role) {
+    showToast('Name and Role are required!', 'error');
+    return;
+  }
+  
+  DB.currentUser.name = name;
+  DB.currentUser.role = role;
+  DB.currentUser.division = division;
+  DB.currentUser.theme = theme;
+  DB.currentUser.refresh = refresh;
+  
+  persistDB();
+  
+  // Apply theme to body
+  document.body.className = '';
+  if (theme !== 'default') {
+    document.body.classList.add(`theme-${theme}`);
+  }
+  
+  // Update header names
+  document.getElementById('topbarName').textContent = name;
+  document.querySelector('.topbar-user .user-role').textContent = role;
+  
+  const init = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.querySelector('.topbar-user .user-avatar').textContent = init;
+  DB.currentUser.init = init;
+  
+  addActivityLog(`System settings updated by ${name}`, 'policy', '⊙ Configured');
+  closeModal('settingsModal');
+  render();
+  showToast('Settings saved successfully!', 'success');
+}
+
+function resetDatabase() {
+  if (confirm('Are you sure you want to reset all database data to defaults?')) {
+    localStorage.removeItem(DB_STORAGE_KEY);
+    Object.assign(DB, JSON.parse(JSON.stringify(ORIGINAL_DB)));
+    document.body.className = '';
+    closeModal('settingsModal');
+    render();
+    showToast('Database reset to defaults!', 'info');
+  }
+}
+
+// Detailed Employee Modal Renderer
+function showEmployeeDetails(empId) {
+  const emp = DB.employees.find(e => e.id === empId);
+  if (!emp) return;
+  
+  openModal('employeeDetailsModal');
+  
+  document.getElementById('empDetailName').textContent = emp.name;
+  document.getElementById('empDetailRole').textContent = emp.role;
+  document.getElementById('empDetailID').textContent = `ID: ${emp.id}`;
+  document.getElementById('empDetailPerf').textContent = `${emp.performance}%`;
+  document.getElementById('empDetailActiveTask').textContent = emp.activeTask || 'None';
+  
+  const avatarEl = document.getElementById('empDetailAvatar');
+  if (emp.avatar && emp.avatar.startsWith('http')) {
+    avatarEl.style.backgroundImage = `url('${emp.avatar}')`;
+    avatarEl.textContent = '';
+  } else {
+    avatarEl.style.backgroundImage = 'none';
+    avatarEl.textContent = emp.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  }
+  
+  // Dynamic Performance Trend Chart
+  const trendChart = document.getElementById('empDetailTrendChart');
+  trendChart.innerHTML = '';
+  const ratings = [
+    { m: 'May', val: emp.performance },
+    { m: 'Jun', val: Math.min(100, Math.max(50, emp.performance - 5 + Math.floor(Math.random() * 10))) },
+    { m: 'Jul', val: Math.min(100, Math.max(50, emp.performance - 8 + Math.floor(Math.random() * 15))) },
+    { m: 'Aug', val: Math.min(100, Math.max(50, emp.performance - 3 + Math.floor(Math.random() * 8))) },
+    { m: 'Sep', val: Math.min(100, Math.max(50, emp.performance - 2 + Math.floor(Math.random() * 6))) }
+  ];
+  
+  ratings.forEach(r => {
+    const barHeight = (r.val / 100) * 60;
+    trendChart.innerHTML += `
+      <div style="display:flex; flex-direction:column; align-items:center; flex:1;">
+        <span style="font-size:9px; font-weight:600; color:#444; margin-bottom:2px;">${r.val}%</span>
+        <div style="width:18px; height:${barHeight}px; background:#f0a500; border-radius:3px 3px 0 0;"></div>
+        <span style="font-size:9px; color:#888; margin-top:4px;">${r.m}</span>
+      </div>
+    `;
+  });
+  
+  // Attendance History Logs
+  const tbody = document.getElementById('empDetailAttendanceBody');
+  tbody.innerHTML = '';
+  const history = [
+    { date: 'Oct 14, 2026', time: emp.checkin || '08:45 AM', status: emp.checkinStatus || 'On Time' },
+    { date: 'Oct 13, 2026', time: '08:50 AM', status: 'On Time' },
+    { date: 'Oct 12, 2026', time: '09:15 AM', status: 'Late (15m)' },
+    { date: 'Oct 11, 2026', time: '08:35 AM', status: 'On Time' }
+  ];
+  
+  history.forEach(h => {
+    const isLate = h.status.toLowerCase().includes('late');
+    const color = isLate ? '#e53935' : '#4caf50';
+    tbody.innerHTML += `
+      <tr style="border-bottom:1px solid #f0f0f0;">
+        <td style="padding:6px 8px;">${h.date}</td>
+        <td style="padding:6px 8px; font-weight:600;">${h.time}</td>
+        <td style="padding:6px 8px; color:${color}; font-weight:500;">${h.status || 'N/A'}</td>
+      </tr>
+    `;
+  });
+  
+  const assignBtn = document.getElementById('empDetailAssignBtn');
+  assignBtn.onclick = () => {
+    closeModal('employeeDetailsModal');
+    openAssignTaskModal('', '', emp.id);
+  };
+}
+
+// Location Tracking Modal
+function showRoute(empId) {
+  const emp = DB.employees.find(e => e.id === empId);
+  if (!emp) return;
+  
+  openModal('routeModal');
+  document.getElementById('routeModalName').textContent = emp.name;
+  document.getElementById('routeModalLocation').textContent = `📍 ${emp.location}`;
+  document.getElementById('routeModalDest').textContent = emp.activeTask !== 'None' ? emp.activeTask : 'Regional Support Center';
+  
+  const isTransit = emp.status === 'In Transit';
+  document.getElementById('routeModalSpeed').textContent = isTransit ? `${20 + Math.floor(Math.random() * 25)} km/h` : '0 km/h (Stationary)';
+  document.getElementById('routeModalETA').textContent = isTransit ? `${5 + Math.floor(Math.random() * 25)} mins` : '--';
+}
+
+// Client-Side CSV File Exporter
+function exportCSV(type) {
+  let headers = [];
+  let rows = [];
+  let filename = `${type}_export.csv`;
+  
+  if (type === 'employees') {
+    headers = ['Employee ID', 'Name', 'Designation', 'Status', 'Performance Rating %', 'Active Task', 'Location', 'Checkin Time'];
+    rows = DB.employees.map(e => [
+      e.id,
+      e.name,
+      e.role,
+      e.status,
+      e.performance,
+      e.activeTask,
+      e.location,
+      e.checkin
+    ]);
+  } else if (type === 'clients') {
+    headers = ['Client Name', 'Industry Sector', 'Status', 'Assigned Lead', 'Progress %', 'Filing Due Date'];
+    rows = DB.clients.map(c => [
+      c.name,
+      c.industry,
+      c.status,
+      c.assignedLead,
+      c.progress,
+      c.dueDate
+    ]);
+  } else if (type === 'tasks') {
+    headers = ['Task ID', 'Task Title', 'Client Name', 'Priority', 'Est Duration', 'Created Time'];
+    rows = DB.unassignedQueue.map(t => [
+      t.id,
+      t.title,
+      t.client,
+      t.priority,
+      t.est,
+      t.created
+    ]);
+  } else if (type === 'payouts') {
+    headers = ['Claim ID', 'Payout Details', 'Amount $', 'Claimant Name'];
+    rows = DB.payoutClaims.map(c => [
+      c.id,
+      c.name,
+      c.amt,
+      c.claimant
+    ]);
+  } else if (type === 'metrics') {
+    headers = ['Metric Key', 'Value'];
+    rows = [
+      ['Total Incentive Pool', DB.incentivePool],
+      ['Total Active Staff', DB.employees.filter(e => e.status !== 'Off Duty').length],
+      ['Total Registered Clients', DB.clients.length],
+      ['Total Tasks Unassigned', DB.unassignedQueue.length]
+    ];
+  } else {
+    showToast('Unknown export type!', 'error');
+    return;
+  }
+  
+  const csvContent = [
+    headers.map(h => `"${h}"`).join(','),
+    ...rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+  ].join('\n');
+  
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  if (link.download !== undefined) {
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showToast(`Successfully exported ${filename}!`, 'success');
+    addActivityLog(`Exported ${type} spreadsheet database`, 'download', '↓ Downloaded');
+    render();
+  }
+}
+
+// Training Dispatch Handler
+function assignTraining() {
+  const category = prompt('Select training program:\n1. GST Return Audit\n2. MCA E-Filing Protocols\n3. Compliance Safety Procedures', 'GST Return Audit');
+  if (category) {
+    addActivityLog(`Dispatched custom training module "${category}" to active field units`, 'pending', '✦ Training');
+    render();
+    showToast(`Training module "${category}" dispatched successfully!`, 'success');
+  }
+}
+
+// Dynamic Analytics line chart refresh handler
+function updateAnalyticsData() {
+  showToast('Re-calculating operations metrics...', 'info');
+  const chartEl = document.querySelector('#page-analytics .chart-area');
+  if (chartEl) {
+    const spinner = document.createElement('div');
+    spinner.id = 'analyticsSpinner';
+    spinner.style.cssText = 'position:absolute; inset:0; background:rgba(255,255,255,0.7); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; color:#111; z-index:10;';
+    spinner.innerHTML = '🔄 Processing calculations...';
+    chartEl.style.position = 'relative';
+    chartEl.appendChild(spinner);
+    
+    setTimeout(() => {
+      spinner.remove();
+      DB.employees.forEach(emp => {
+        emp.performance = Math.min(100, Math.max(65, emp.performance - 5 + Math.floor(Math.random() * 11)));
+      });
+      if (Math.random() > 0.5 && DB.unassignedQueue.length > 0) {
+        const index = Math.floor(Math.random() * DB.unassignedQueue.length);
+        DB.unassignedQueue[index].est = `${2 + Math.floor(Math.random() * 8)} Hours`;
+      }
+      persistDB();
+      addActivityLog('System analytics and trends database refreshed', 'processing', '↻ Refreshed');
+      render();
+      showToast('Metrics successfully updated!', 'success');
+    }, 1000);
+  }
+}
+
+// filter functions
+function setEmployeeFilter(filter) {
+  currentEmployeeFilter = filter;
+  document.querySelectorAll('#page-employee .filter-tab').forEach(btn => {
+    if (btn.textContent.includes(filter === 'On Duty' ? 'Active' : (filter === 'Off Duty' ? 'Inactive' : 'All'))) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+  render();
+}
+
+// search action
+function handleSearch() {
+  render();
+}
+
+// trigger task modal from dashboard or unassigned cards
+function openAssignTaskModal(prefilledTitle = '', prefilledClient = '', prefilledAssigneeId = '') {
+  openModal('taskModal');
+  document.getElementById('taskTitleInput').value = prefilledTitle;
+  document.getElementById('taskClientInput').value = prefilledClient;
+  if (prefilledAssigneeId) {
+    setTimeout(() => {
+      document.getElementById('taskAssigneeSelect').value = prefilledAssigneeId;
+    }, 50);
+  }
+}
+
+// save operations
+function saveTask() {
+  const title = document.getElementById('taskTitleInput').value.trim();
+  const clientName = document.getElementById('taskClientInput').value.trim();
+  const assigneeId = document.getElementById('taskAssigneeSelect').value;
+  const dueDate = document.getElementById('taskDueDateInput').value.trim() || 'Oct 24, 2026';
+  const priority = document.getElementById('taskPrioritySelect').value;
+
+  if (!title || !clientName) {
+    showToast('Please enter both Task Title and Client Name.', 'warning');
+    return;
+  }
+
+  // Find employee and update task assignment
+  if (assigneeId) {
+    const emp = DB.employees.find(e => e.id === assigneeId);
+    if (emp) {
+      emp.activeTask = title;
+      emp.status = (priority === 'High') ? 'Urgent Task' : 'On Duty';
+      addActivityLog(`Alex Thompson assigned "${title}" to ${emp.name}`, 'processing', '↻ Processing...');
+    }
+  } else {
+    // Add to unassigned queue
+    const newId = 'UQ-' + (DB.unassignedQueue.length + 1);
+    DB.unassignedQueue.push({
+      id: newId,
+      title: title,
+      client: clientName,
+      priority: priority,
+      est: '4 Hours',
+      created: 'Just now'
+    });
+    addActivityLog(`Alex Thompson created unassigned task "${title}"`, 'policy', '⊙ Posted');
+  }
+
+  // Clear inputs
+  document.getElementById('taskTitleInput').value = '';
+  document.getElementById('taskClientInput').value = '';
+  document.getElementById('taskDueDateInput').value = '';
+  
+  persistDB();
+  closeModal('taskModal');
+  render();
+  showToast('Task assigned successfully!', 'success');
+}
+
+function saveEmployee() {
+  const name = document.getElementById('employeeNameInput').value.trim();
+  const role = document.getElementById('employeeRoleInput').value.trim();
+  const dept = document.getElementById('employeeDeptInput').value;
+  const status = document.getElementById('employeeStatusSelect').value;
+  const perf = parseInt(document.getElementById('employeePerfInput').value) || 90;
+  const activeTask = document.getElementById('employeeTaskInput').value.trim() || 'None';
+
+  if (!name || !role) {
+    showToast('Please provide name and role.', 'warning');
+    return;
+  }
+
+  const newId = 'EMP-2026-' + (DB.employees.length + 1).toString().padStart(3, '0');
+  const checkinStatus = (status !== 'Off Duty') ? 'On Time' : '';
+  const checkinTime = (status !== 'Off Duty') ? '08:30 AM' : '--:--';
+  
+  DB.employees.unshift({
+    id: newId,
+    name: name,
+    role: role + ' · ' + dept,
+    status: status,
+    performance: perf,
+    activeTask: activeTask,
+    avatar: 'https://i.pravatar.cc/36?img=' + Math.floor(Math.random() * 70),
+    checkin: checkinTime,
+    checkout: '--:--',
+    location: (status !== 'Off Duty') ? 'Cyber City, Hub 4' : 'Residential Address',
+    checkinStatus: checkinStatus,
+    lastAction: 'Just now'
+  });
+
+  addActivityLog(`Onboarded new team member ${name} into ${dept}`, 'pending', '✦ Onboarded');
+  
+  // Clear inputs
+  document.getElementById('employeeNameInput').value = '';
+  document.getElementById('employeeRoleInput').value = '';
+  document.getElementById('employeePerfInput').value = '';
+  document.getElementById('employeeTaskInput').value = '';
+
+  persistDB();
+  closeModal('employeeModal');
+  render();
+  showToast(`Employee ${name} onboarded successfully!`, 'success');
+}
+
+function saveClient() {
+  const name = document.getElementById('clientNameInput').value.trim();
+  const industry = document.getElementById('clientIndustryInput').value.trim();
+  const status = document.getElementById('clientStatusSelect').value;
+  const progress = parseInt(document.getElementById('clientProgressInput').value) || 50;
+  const dueDate = document.getElementById('clientDueDateInput').value.trim() || 'Nov 15, 2026';
+
+  if (!name || !industry) {
+    showToast('Please provide Client Name and Industry Sector.', 'warning');
+    return;
+  }
+
+  // Get initials for logo
+  const logo = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 4);
+
+  DB.clients.unshift({
+    name: name,
+    industry: industry,
+    status: status,
+    assignedLead: 'Alex Thompson',
+    progress: progress,
+    dueDate: dueDate,
+    logo: logo
+  });
+
+  addActivityLog(`Registered new client contract with ${name}`, 'policy', '⊙ Registered');
+
+  // Clear inputs
+  document.getElementById('clientNameInput').value = '';
+  document.getElementById('clientIndustryInput').value = '';
+  document.getElementById('clientProgressInput').value = '';
+  document.getElementById('clientDueDateInput').value = '';
+
+  persistDB();
+  closeModal('clientModal');
+  render();
+  showToast(`Client ${name} registered successfully!`, 'success');
+}
+
+// manual incentive pool adjust
+function adjustIncentivePool() {
+  const amt = prompt('Enter manual adjustment amount (positive or negative):', '1000');
+  if (amt) {
+    const val = parseFloat(amt);
+    if (!isNaN(val)) {
+      DB.incentivePool += val;
+      addActivityLog(`Manual adjustment of $${val.toLocaleString('en-US')} applied to Incentive Pool`, 'policy', '⊙ Adjusted');
+      persistDB();
+      render();
+      showToast(`Incentive pool adjusted by $${val.toLocaleString('en-US')}!`, 'success');
+    }
+  }
+}
+
+// approve incentive validation claim
+function approvePayout(claimId, amt, claimant) {
+  DB.payoutClaims = DB.payoutClaims.filter(c => c.id !== claimId);
+  DB.incentivePool += amt;
+  addActivityLog(`Payout validation claim ID #${claimId} approved for ${claimant}`, 'pending', '✦ Validated');
+  persistDB();
+  render();
+  showToast(`Payout of $${amt.toLocaleString('en-US')} approved and released!`, 'success');
+}
+
+function rejectPayout(claimId, claimant) {
+  DB.payoutClaims = DB.payoutClaims.filter(c => c.id !== claimId);
+  addActivityLog(`Payout validation claim ID #${claimId} from ${claimant} flagged for manual review`, 'alert', '⊙ Flagged');
+  persistDB();
+  render();
+  showToast(`Payout claim flagged and sent for secondary audit.`, 'info');
+}
+
+function addActivityLog(text, tag = 'pending', tagText = '✦ Updated') {
+  const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  DB.activities.unshift({
+    time: time,
+    text: text,
+    tag: tag,
+    tagText: tagText
+  });
+  persistDB();
+}
+
+function sortUnassignedQueue() {
+  DB.unassignedQueue.sort((a, b) => {
+    const prioMap = { High: 3, Standard: 2, Low: 1 };
+    return prioMap[b.priority] - prioMap[a.priority];
+  });
+  persistDB();
+  render();
+}
+
+function syncTrackingFeed() {
+  // Mock check-in simulation
+  DB.employees.forEach(emp => {
+    if (emp.status === 'Off Duty' && Math.random() > 0.7) {
+      emp.status = 'On Duty';
+      emp.checkin = '10:00 AM';
+      emp.checkinStatus = 'Late (Arrival)';
+      emp.location = 'Cyber City, Hub 4';
+      addActivityLog(`${emp.name} checked in late via mobile node`, 'alert', '⊙ Checked-in');
+    }
+  });
+  persistDB();
+  render();
+  showToast('Real-time tracking coordinate feed synchronized!', 'success');
+}
+
+function reviewWorkItem(empName, taskTitle) {
+  const approve = confirm(`Reviewing complete work item for "${taskTitle}" by ${empName}.\n\nApprove output compliance?`);
+  const emp = DB.employees.find(e => e.name === empName);
+  if (emp) {
+    if (approve) {
+      emp.activeTask = 'None';
+      emp.status = 'On Duty';
+      addActivityLog(`Work review approved for ${empName} on "${taskTitle}"`, 'pending', '✦ Completed');
+    } else {
+      emp.status = 'Urgent Task';
+      addActivityLog(`Work review rejected. Task "${taskTitle}" sent back to ${empName} for revisions`, 'alert', '⊙ Rejected');
+    }
+    render();
+  }
+}
+
+// unified rendering engine
+function render() {
+  const query = document.getElementById('topbarSearch').value.toLowerCase().trim();
+
+  // 1. DASHBOARD RENDERING
+  if (currentPage === 'dashboard') {
+    document.getElementById('dashIncentivePool').textContent = '$' + DB.incentivePool.toLocaleString('en-US');
+    
+    // completion rate simulation
+    const totalAssigned = DB.employees.filter(e => e.activeTask !== 'None').length;
+    const rate = totalAssigned > 0 ? (100 - (DB.employees.filter(e => e.status === 'Urgent Task').length / totalAssigned) * 15).toFixed(1) : '94.2';
+    document.getElementById('dashCompletionRate').textContent = rate + '%';
+    document.getElementById('dashCompletionProgress').style.width = rate + '%';
+
+    const activeCount = DB.employees.filter(e => e.status !== 'Off Duty').length;
+    document.getElementById('dashActiveStaff').textContent = `${activeCount}/${DB.employees.length}`;
+    document.getElementById('dashActiveStaffSub').textContent = `${DB.employees.length - activeCount} Off-Duty, ${DB.employees.filter(e => e.activeTask === 'None').length} Available`;
+
+    // render Attention required table
+    const attentionTbody = document.getElementById('dashAttentionTableBody');
+    attentionTbody.innerHTML = '';
+    const attentionList = DB.employees.filter(e => e.status === 'Urgent Task' || e.activeTask === 'None');
+    
+    document.getElementById('dashAttentionCount').textContent = attentionList.length + ' Action Items';
+    
+    attentionList.forEach(emp => {
+      let statusPill = '';
+      let actionBtn = '';
+      
+      if (emp.activeTask === 'None') {
+        statusPill = `<span class="status-pill status-no-task">⚠ No Task Assigned</span>`;
+        actionBtn = `<button class="assign-btn" onclick="openAssignTaskModal('', '', '${emp.id}')">Assign Now</button>`;
+      } else {
+        statusPill = `<span class="status-pill status-urgent">⚠ Urgent: ${emp.activeTask.slice(0, 15)}...</span>`;
+        actionBtn = `<button class="review-btn" onclick="reviewWorkItem('${emp.name}', '${emp.activeTask}')">Review Work</button>`;
+      }
+
+      attentionTbody.innerHTML += `
+        <tr>
+          <td>
+            <div class="emp-cell">
+              <img src="${emp.avatar}" style="width:36px; height:36px; border-radius:50%;">
+              <div>
+                <div class="emp-name">${emp.name}</div>
+                <div class="emp-role">${emp.role}</div>
+              </div>
+            </div>
+          </td>
+          <td>${statusPill}</td>
+          <td style="color:#888; font-size:13px;">${emp.lastAction}</td>
+          <td>
+            <div class="perf-bar">
+              <div class="perf-track"><div class="perf-fill" style="width:${emp.performance}%"></div></div>
+              <span class="perf-pct">${emp.performance}%</span>
+            </div>
+          </td>
+          <td>${actionBtn}</td>
+        </tr>
+      `;
+    });
+
+    // render Dashboard Activities
+    const activityGrid = document.getElementById('dashActivityGrid');
+    activityGrid.innerHTML = '';
+    DB.activities.slice(0, 4).forEach(act => {
+      activityGrid.innerHTML += `
+        <div class="activity-card">
+          <div class="activity-time">${act.time}</div>
+          <div class="activity-text">${act.text}</div>
+          <div class="activity-tag tag-${act.tag}">${act.tagText}</div>
+        </div>
+      `;
+    });
+
+    // render Leaderboard
+    const lbContainer = document.getElementById('dashLeaderboardContainer');
+    lbContainer.innerHTML = '';
+    const sortedPerformers = [...DB.employees].sort((a,b) => b.performance - a.performance).slice(0, 3);
+    sortedPerformers.forEach((emp, index) => {
+      lbContainer.innerHTML += `
+        <div class="lb-item">
+          <div class="lb-rank ${index === 0 ? 'gold' : ''}">${index + 1}</div>
+          <div style="flex:1;">
+            <div class="lb-name">${emp.name}</div>
+            <div class="lb-bar"><div class="lb-bar-fill" style="width:${emp.performance}%"></div></div>
+          </div>
+          <div class="lb-amount">${emp.performance}% Rating</div>
+        </div>
+      `;
+    });
+
+    document.getElementById('dashMapActiveCount').textContent = `${DB.employees.filter(e => e.status !== 'Off Duty').length} Online`;
+  }
+
+  // 2. EMPLOYEE PAGE RENDERING
+  if (currentPage === 'employee') {
+    document.getElementById('empStatTotal').textContent = DB.employees.length;
+    document.getElementById('empStatOnDuty').textContent = DB.employees.filter(e => e.status !== 'Off Duty').length;
+    
+    const avgRating = (DB.employees.reduce((s, e) => s + e.performance, 0) / DB.employees.length / 20).toFixed(1);
+    document.getElementById('empStatAvgRating').textContent = avgRating;
+
+    // Filter employees
+    let list = DB.employees;
+    if (currentEmployeeFilter === 'On Duty') {
+      list = list.filter(e => e.status !== 'Off Duty');
+    } else if (currentEmployeeFilter === 'Off Duty') {
+      list = list.filter(e => e.status === 'Off Duty');
+    }
+
+    if (query) {
+      list = list.filter(e => e.name.toLowerCase().includes(query) || e.role.toLowerCase().includes(query));
+    }
+
+    // Sort employees
+    const sortBy = document.getElementById('employeeSortSelect').value;
+    if (sortBy === 'perfDesc') {
+      list.sort((a,b) => b.performance - a.performance);
+    } else if (sortBy === 'nameAsc') {
+      list.sort((a,b) => a.name.localeCompare(b.name));
+    } else if (sortBy === 'idDesc') {
+      list.sort((a,b) => b.id.localeCompare(a.id));
+    }
+
+    document.getElementById('employeeShowingText').textContent = `Showing ${list.length} of ${DB.employees.length} team members`;
+
+    const empTbody = document.getElementById('employeeTableBody');
+    empTbody.innerHTML = '';
+    
+    list.forEach(emp => {
+      let statusClass = 'status-off-duty';
+      if (emp.status === 'On Duty') statusClass = 'status-on-duty';
+      else if (emp.status === 'In Transit') statusClass = 'status-transit';
+      else if (emp.status === 'Urgent Task') statusClass = 'status-urgent';
+
+      empTbody.innerHTML += `
+        <tr>
+          <td>
+            <div class="emp-cell">
+              <img src="${emp.avatar}" style="width:36px; height:36px; border-radius:50%;">
+              <div>
+                <div class="emp-name">${emp.name}</div>
+                <div class="emp-role">ID: ${emp.id}</div>
+              </div>
+            </div>
+          </td>
+          <td>${emp.role}</td>
+          <td><span class="status-pill ${statusClass}">● ${emp.status}</span></td>
+          <td>
+            <div class="perf-bar">
+              <div class="perf-track"><div class="perf-fill" style="width:${emp.performance}%"></div></div>
+              <span class="perf-pct">${emp.performance}%</span>
+            </div>
+          </td>
+          <td>${emp.activeTask}</td>
+          <td style="display:flex; gap:8px; align-items:center;">
+            <button class="act-btn" onclick="alert('${emp.name} location: ${emp.location}')" title="Locate">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </button>
+            <button class="act-btn" onclick="alert('Perf History: ${emp.performance}% monthly average')" title="Details">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button class="act-btn" onclick="openAssignTaskModal('', '', '${emp.id}')" title="Assign task">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  // 3. CLIENT PAGE RENDERING
+  if (currentPage === 'client') {
+    document.getElementById('clientStatTotal').textContent = DB.clients.length;
+    document.getElementById('clientStatActive').textContent = DB.clients.filter(c => c.status === 'ACTIVE').length;
+    document.getElementById('clientStatCritical').textContent = DB.clients.filter(c => c.status === 'CRITICAL').length;
+
+    let list = DB.clients;
+    const statusFilter = document.getElementById('clientStatusFilter').value;
+    if (statusFilter !== 'ALL') {
+      list = list.filter(c => c.status === statusFilter);
+    }
+
+    if (query) {
+      list = list.filter(c => c.name.toLowerCase().includes(query) || c.industry.toLowerCase().includes(query));
+    }
+
+    document.getElementById('clientShowingText').textContent = `Showing ${list.length} of ${DB.clients.length} entries`;
+
+    const clientTbody = document.getElementById('clientTableBody');
+    clientTbody.innerHTML = '';
+    
+    list.forEach(cli => {
+      let statusClass = 'status-on-duty';
+      if (cli.status === 'ON HOLD') statusClass = 'status-on-hold';
+      else if (cli.status === 'PLANNING') statusClass = 'status-planning';
+      else if (cli.status === 'CRITICAL') statusClass = 'status-critical';
+
+      clientTbody.innerHTML += `
+        <tr>
+          <td>
+            <div class="emp-cell">
+              <div class="client-logo">${cli.logo}</div>
+              <div>
+                <div class="client-name">${cli.name}</div>
+                <div class="client-type">${cli.industry}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="status-pill ${statusClass}">● ${cli.status}</span></td>
+          <td>${cli.assignedLead}</td>
+          <td>
+            <div class="perf-bar">
+              <div class="perf-track"><div class="perf-fill" style="width:${cli.progress}%"></div></div>
+              <span class="perf-pct">${cli.progress}%</span>
+            </div>
+          </td>
+          <td style="font-size:13px; color:#555;">${cli.dueDate}</td>
+          <td>
+            <button class="act-btn" onclick="openAssignTaskModal('', '${cli.name}')" title="Assign client task">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+
+    // Upcoming Deadlines Render
+    const deadlineCard = document.getElementById('upcomingDeadlinesCard');
+    deadlineCard.innerHTML = `<div class="deadline-title">Upcoming Task Deadlines</div>`;
+    DB.upcomingDeadlines.forEach(dl => {
+      deadlineCard.innerHTML += `
+        <div class="dl-item dl-${dl.type}">
+          <div class="dl-name">${dl.title} <span class="dl-badge crit">${dl.type.toUpperCase()}</span></div>
+          <div class="dl-client">${dl.client}</div>
+          <div class="dl-time">🕐 Due ${dl.hours}</div>
+        </div>
+      `;
+    });
+    deadlineCard.innerHTML += `<a href="#" class="view-all-link" onclick="showPage('tasks')">View All Tasks →</a>`;
+  }
+
+  // 4. TASKS PAGE RENDERING
+  if (currentPage === 'tasks') {
+    document.getElementById('tasksStatUnassigned').textContent = DB.unassignedQueue.length;
+    document.getElementById('tasksStatInProgress').textContent = DB.employees.filter(e => e.activeTask !== 'None').length;
+
+    let list = DB.unassignedQueue;
+    if (query) {
+      list = list.filter(t => t.title.toLowerCase().includes(query) || t.client.toLowerCase().includes(query));
+    }
+
+    const queueBox = document.getElementById('unassignedQueueContainer');
+    queueBox.innerHTML = '';
+    
+    if (list.length === 0) {
+      queueBox.innerHTML = `<div style="padding:20px; text-align:center; color:#aaa;">No unassigned items in queue</div>`;
+    }
+
+    list.forEach(task => {
+      let badgeClass = 'priority-std';
+      if (task.priority === 'High') badgeClass = 'priority-high';
+      else if (task.priority === 'Low') badgeClass = 'priority-low';
+
+      queueBox.innerHTML += `
+        <div class="queue-item">
+          <div class="queue-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div class="queue-info">
+            <div class="queue-name">${task.title}</div>
+            <div class="queue-meta">${task.client} · Created ${task.created}</div>
+          </div>
+          <div class="queue-right">
+            <div class="priority-badge ${badgeClass}">${task.priority.toUpperCase()}</div>
+            <div class="est-time">Est. ${task.est}</div>
+            <button class="assign-btn" onclick="openAssignTaskModal('${task.title}', '${task.client}')">Assign</button>
+          </div>
+        </div>
+      `;
+    });
+
+    // availability render
+    const availCard = document.getElementById('availAssigneesCard');
+    availCard.innerHTML = `
+      <div class="avail-header">
+        <div class="avail-title">Employee Availability</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </div>
+    `;
+    
+    DB.employees.slice(0, 4).forEach(emp => {
+      let loadClass = 'avail-fill-green';
+      let loadPct = '0%';
+      let dotColor = 'dot-green';
+      
+      if (emp.activeTask !== 'None') {
+        loadClass = emp.status === 'Urgent Task' ? 'avail-fill-red' : 'avail-fill-orange';
+        loadPct = emp.status === 'Urgent Task' ? '90%' : '50%';
+        dotColor = emp.status === 'Urgent Task' ? 'dot-red' : 'dot-orange';
+      }
+      
+      availCard.innerHTML += `
+        <div class="avail-item">
+          <img src="${emp.avatar}" style="width:36px; height:36px; border-radius:50%;">
+          <div class="avail-info">
+            <div class="avail-name">${emp.name}</div>
+            <div class="avail-bar"><div class="${loadClass}" style="width:${loadPct}"></div></div>
+            <div class="avail-load">${loadPct} Load</div>
+          </div>
+          <div class="avail-dot ${dotColor}"></div>
+        </div>
+      `;
+    });
+    availCard.innerHTML += `<a class="view-all-link" onclick="showPage('employee')">View All Assignees</a>`;
+
+    // Tasks Live Activity
+    const liveActivity = document.getElementById('tasksLiveActivityCard');
+    liveActivity.innerHTML = `<div class="la-title">Live Activity</div>`;
+    DB.activities.slice(0, 3).forEach(act => {
+      liveActivity.innerHTML += `
+        <div class="la-item">
+          <div class="la-dot"></div>
+          <div>
+            <div class="la-text">${act.text}</div>
+            <div class="la-time">${act.time}</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  // 5. TRACKING PAGE RENDERING
+  if (currentPage === 'tracking') {
+    const checkedInCount = DB.employees.filter(e => e.status !== 'Off Duty').length;
+    document.getElementById('trackStatCheckedIn').textContent = `${checkedInCount}/${DB.employees.length}`;
+    
+    const lateCount = DB.employees.filter(e => e.checkinStatus.toLowerCase().includes('late')).length;
+    document.getElementById('trackStatLateArrival').textContent = lateCount.toString().padStart(2, '0');
+
+    const activeRoutes = DB.employees.filter(e => e.status === 'In Transit' || e.status === 'Urgent Task').length;
+    document.getElementById('trackStatActiveRoutes').textContent = activeRoutes.toString().padStart(2, '0');
+
+    const avgProductivity = (DB.employees.reduce((s, e) => s + e.performance, 0) / DB.employees.length).toFixed(1) + "%";
+    document.getElementById('trackStatProductivity').textContent = avgProductivity;
+
+    document.getElementById('trackCountOnline').innerHTML = `<span style="width:8px;height:8px;background:#4caf50;border-radius:50%;"></span>${checkedInCount} Online`;
+    document.getElementById('trackCountOffline').innerHTML = `<span style="width:8px;height:8px;background:#e53935;border-radius:50%;"></span>${DB.employees.length - checkedInCount} Offline`;
+
+    let list = DB.employees;
+    if (query) {
+      list = list.filter(e => e.name.toLowerCase().includes(query) || e.location.toLowerCase().includes(query));
+    }
+
+    const trackTbody = document.getElementById('trackingTableBody');
+    trackTbody.innerHTML = '';
+    
+    list.forEach(emp => {
+      let statusClass = 'status-offline';
+      if (emp.status === 'On Duty') statusClass = 'status-on-site';
+      else if (emp.status === 'In Transit') statusClass = 'status-transit';
+      else if (emp.status === 'Urgent Task') statusClass = 'status-urgent';
+
+      trackTbody.innerHTML += `
+        <tr>
+          <td>
+            <div class="emp-cell">
+              <img src="${emp.avatar}" style="width:36px; height:36px; border-radius:50%;">
+              <div>
+                <div class="emp-name">${emp.name}</div>
+                <div class="emp-role">ID: ${emp.id}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="font-size:13.5px; font-weight:600;">${emp.checkin}</div>
+            <div style="font-size:12px; color:${emp.checkinStatus.toLowerCase().includes('late') ? '#e53935':'#4caf50'}">${emp.checkinStatus}</div>
+          </td>
+          <td style="color:#aaa;">${emp.checkout}</td>
+          <td>📍 ${emp.location}</td>
+          <td><span class="status-pill ${statusClass}">${emp.status.toUpperCase()}</span></td>
+          <td><button class="act-btn" onclick="alert('Viewing live transit maps for ${emp.name} en route to ${emp.location}')">›</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  // 6. ANALYTICS PAGE RENDERING
+  if (currentPage === 'analytics') {
+    const effIndex = (DB.employees.reduce((s, e) => s + e.performance, 0) / DB.employees.length).toFixed(1) + "%";
+    document.getElementById('analyticsEfficiencyIndex').textContent = effIndex;
+
+    const topTbody = document.getElementById('analyticsTopTableBody');
+    topTbody.innerHTML = '';
+    const sortedPerformers = [...DB.employees].sort((a,b) => b.performance - a.performance).slice(0, 3);
+    sortedPerformers.forEach(emp => {
+      topTbody.innerHTML += `
+        <tr>
+          <td>
+            <div class="emp-cell">
+              <img src="${emp.avatar}" style="width:36px; height:36px; border-radius:50%;">
+              <div>
+                <div class="emp-name">${emp.name}</div>
+              </div>
+            </div>
+          </td>
+          <td>${emp.role.split('·')[0]}</td>
+          <td>${Math.floor(emp.performance * 1.5)}</td>
+          <td>
+            <div class="perf-bar">
+              <div class="perf-track"><div class="perf-fill" style="width:${emp.performance}%"></div></div>
+              <span class="perf-pct">${emp.performance}%</span>
+            </div>
+          </td>
+          <td class="trend-up">↗</td>
+        </tr>
+      `;
+    });
+  }
+
+  // 7. INCENTIVE PAGE RENDERING
+  if (currentPage === 'incentive') {
+    document.getElementById('incPoolValue').textContent = '$' + DB.incentivePool.toLocaleString('en-US');
+    
+    // Leaderboard table
+    const leaderboardContainer = document.getElementById('incentiveLeaderboardContainer');
+    leaderboardContainer.innerHTML = '';
+    const sortedPerformers = [...DB.employees].sort((a,b) => b.performance - a.performance).slice(0, 4);
+    
+    sortedPerformers.forEach((emp, index) => {
+      const estimatedPayout = (emp.performance * 115).toFixed(2);
+      leaderboardContainer.innerHTML += `
+        <div class="lb-row">
+          <div class="lb-num ${index === 0 ? 'gold' : ''}">${index + 1}</div>
+          <img src="${emp.avatar}" style="width:36px; height:36px; border-radius:50%;">
+          <div class="lb-info">
+            <div class="lb-nm">${emp.name}</div>
+            <div class="lb-pct">${emp.performance}% performance <span style="color:#4caf50;">↗</span></div>
+          </div>
+          <div class="lb-est">$${estimatedPayout}</div>
+        </div>
+      `;
+    });
+
+    // Payout Validations
+    document.getElementById('pendingPayoutsCount').textContent = `${DB.payoutClaims.length} Required`;
+    const payoutClaimsContainer = document.getElementById('payoutClaimsContainer');
+    payoutClaimsContainer.innerHTML = '';
+    
+    if (DB.payoutClaims.length === 0) {
+      payoutClaimsContainer.innerHTML = `<div style="padding:20px; text-align:center; color:#aaa;">No validations pending approval</div>`;
+    }
+
+    DB.payoutClaims.forEach(claim => {
+      payoutClaimsContainer.innerHTML += `
+        <div class="payout-item">
+          <div class="payout-row1">
+            <div class="payout-name">${claim.name} – ID #${claim.id}</div>
+            <div class="payout-amt">$${claim.amt.toLocaleString('en-US')}</div>
+          </div>
+          <div class="payout-by">Claimed by: ${claim.claimant}</div>
+          <div class="payout-actions">
+            <button class="approve-btn" onclick="approvePayout('${claim.id}', ${claim.amt}, '${claim.claimant}')">Approve</button>
+            <button class="review-btn2" onclick="rejectPayout('${claim.id}', '${claim.claimant}')">Flag Review</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+}
+
+// Initial draw
+document.addEventListener('DOMContentLoaded', () => {
+  render();
+});
+</script>
+</body>
+</html>
